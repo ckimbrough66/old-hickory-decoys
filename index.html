@@ -1006,6 +1006,145 @@
       font-family: inherit;
     }
 
+
+    /* ==================== TWRA BLIND SEARCH & DROPDOWN BAR ==================== */
+    .twra-finder {
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      padding: 9px 10px;
+      margin-bottom: 8px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid rgba(249, 115, 22, 0.45);
+      position: relative;
+    }
+    .twra-finder.show { display: flex; }
+    .twra-finder-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .twra-unit-pills {
+      display: inline-flex;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .twra-unit-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 4px 7px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .twra-unit-btn.active {
+      background: var(--orange);
+      color: #ffffff;
+    }
+    .twra-search-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      position: relative;
+    }
+    .twra-search-wrap { position: relative; }
+    .twra-search-input, .twra-select {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 8px 10px;
+      font-family: inherit;
+    }
+    .twra-search-input:focus, .twra-select:focus {
+      outline: none;
+      border-color: var(--orange);
+    }
+    .twra-ac {
+      display: none;
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: calc(100% + 4px);
+      max-height: 220px;
+      overflow-y: auto;
+      background: var(--surface-2);
+      border: 1px solid rgba(249, 115, 22, 0.55);
+      border-radius: 10px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+      z-index: 90;
+    }
+    .twra-ac.open { display: block; }
+    .twra-ac-item {
+      width: 100%;
+      border: none;
+      border-bottom: 1px solid var(--border);
+      background: transparent;
+      color: var(--text);
+      text-align: left;
+      padding: 8px 10px;
+      font-size: 12px;
+      font-family: inherit;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .twra-ac-item:last-child { border-bottom: none; }
+    .twra-ac-item:hover, .twra-ac-item:active { background: rgba(249, 115, 22, 0.18); }
+    .twra-badge {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: rgba(249, 115, 22, 0.18);
+      color: #fdba74;
+      white-space: nowrap;
+    }
+    .twra-badge.t2 { background: rgba(34, 197, 94, 0.18); color: #86efac; }
+    .twra-badge.t3 { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; }
+    .twra-badge.t5 { background: rgba(234, 179, 8, 0.22); color: #fde047; }
+
+    /* Clickable TWRA Blind Markers on Satellite Picker Map */
+    .picker-blinds {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 8;
+    }
+    .blind-pin {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      pointer-events: auto;
+      border: 1.5px solid #ffffff;
+      background: rgba(234, 88, 12, 0.92);
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 5px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.55);
+      line-height: 1.15;
+    }
+    .blind-pin.t2 { background: rgba(22, 163, 74, 0.94); }
+    .blind-pin.t3 { background: rgba(2, 132, 199, 0.94); }
+    .blind-pin.t5 { background: rgba(202, 138, 4, 0.96); color: #0f172a; }
+
     @keyframes dashflow { to { stroke-dashoffset: -28; } }
     .flight-flow { animation: dashflow 1.4s linear infinite; }
     .wind-flow { animation: dashflow 2.2s linear infinite; }
@@ -1056,6 +1195,24 @@
           <div class="spot-actions">
             <button id="btn-sat-toggle" type="button" class="pill-btn active">Sat</button>
             <button id="btn-pick-spot" type="button" class="pick-spot-btn">📍 Pick Spot</button>
+          </div>
+        </div>
+        <!-- Official TWRA Old Hickory Blind Number Search & Dropdown (148 GPS Sites) -->
+        <div id="twra-finder" class="twra-finder">
+          <div class="twra-finder-top">
+            <span class="sec-kicker" style="color:var(--orange);">🏠 TWRA Blind Locator (148 Official Sites)</span>
+            <div class="twra-unit-pills">
+              <button type="button" class="twra-unit-btn active" data-u="all">All</button>
+              <button type="button" class="twra-unit-btn" data-u="1">Unit 1</button>
+              <button type="button" class="twra-unit-btn" data-u="2">Unit 2</button>
+            </div>
+          </div>
+          <div class="twra-search-row">
+            <div class="twra-search-wrap">
+              <input id="twra-search" class="twra-search-input" type="search" placeholder="🔍 Blind # (24, 42, A)…" autocomplete="off" />
+              <div id="twra-ac" class="twra-ac"></div>
+            </div>
+            <select id="twra-select" class="twra-select" aria-label="Select TWRA Blind Number"></select>
           </div>
         </div>
 
@@ -1373,6 +1530,7 @@
       <div id="picker-viewport" class="picker-viewport">
         <div id="picker-tiles" class="picker-tiles"></div>
         <div id="picker-labels" class="picker-labels"></div>
+        <div id="picker-blinds" class="picker-blinds"></div>
 
         <!-- Center Target Crosshair + Blind Facing Cone Preview -->
         <svg id="picker-reticle" class="picker-reticle" viewBox="-70 -70 140 140">
@@ -1393,6 +1551,7 @@
           <button id="btn-zoom-in" type="button" class="zoom-fab" aria-label="Zoom in">+</button>
           <button id="btn-zoom-out" type="button" class="zoom-fab" aria-label="Zoom out">−</button>
           <button id="btn-picker-labels" type="button" class="zoom-fab sm active" aria-label="Toggle map labels">LBL</button>
+          <button id="btn-picker-blinds" type="button" class="zoom-fab sm active" aria-label="Toggle TWRA blinds">BLD</button>
         </div>
       </div>
 
@@ -1560,6 +1719,16 @@
       { name: 'Drakes Creek (Unit II)', short: 'Drakes Creek', lat: 36.2662, lon: -86.6079, z: 15, facing: 135 },
       { name: 'Old Hickory Dam (Unit II)', short: 'OHL Dam', lat: 36.2967, lon: -86.6583, z: 14, facing: 90 }
     ];
+    // ==================== OFFICIAL TWRA OLD HICKORY BLINDS (148 GPS SITES) ====================
+    // Source: TWRA ArcGIS WaterfowlBlinds FeatureServer — [unit, blindNum, lat, lon, tierCode]
+    // tierCode: 1=Tier 1 Draw, 2=Tier 2 TWRA Blind, 3=Temp Stake (A-P), 5=Wheelchair/Handicap Blind
+    const TWRA_BLINDS = [[1,"0",36.33389,-86.24232,1],[1,"1",36.34283,-86.23853,1],[1,"4",36.33174,-86.24343,1],[1,"8",36.30333,-86.26487,5],[1,"9",36.32122,-86.27142,1],[1,"10",36.32369,-86.26859,1],[1,"11",36.32386,-86.26223,1],[1,"12",36.32065,-86.26594,1],[1,"13",36.3228,-86.26533,1],[1,"14",36.31746,-86.26695,1],[1,"15",36.33521,-86.2631,1],[1,"16",36.33919,-86.2378,1],[1,"17",36.32764,-86.26955,1],[1,"18",36.32996,-86.26837,1],[1,"19",36.33274,-86.2679,1],[1,"20",36.33083,-86.26562,1],[1,"21",36.32924,-86.27245,1],[1,"22",36.33231,-86.27135,1],[1,"23",36.33559,-86.27043,1],[1,"24",36.33789,-86.26979,2],[1,"25",36.3403,-86.26942,2],[1,"26",36.34166,-86.27037,2],[1,"27",36.34383,-86.27123,2],[1,"28",36.34598,-86.27383,2],[1,"29",36.34748,-86.27757,2],[1,"31",36.32344,-86.29172,1],[1,"32",36.33874,-86.29202,1],[1,"33",36.33444,-86.29423,1],[1,"35",36.33027,-86.29435,1],[1,"36",36.31944,-86.2937,1],[1,"39",36.32771,-86.29382,1],[1,"40",36.31428,-86.3022,1],[1,"41",36.31431,-86.30495,1],[1,"42",36.31686,-86.31192,1],[1,"43",36.31713,-86.30375,1],[1,"44",36.31908,-86.30613,1],[1,"46",36.32158,-86.30672,1],[1,"47",36.31403,-86.31372,1],[1,"48",36.31476,-86.3172,1],[1,"49",36.31958,-86.31873,1],[1,"50",36.31999,-86.32615,1],[1,"51",36.31963,-86.32312,1],[1,"52",36.32146,-86.32423,1],[1,"53",36.31563,-86.32672,1],[1,"55",36.31746,-86.33425,1],[1,"57",36.31536,-86.33758,1],[1,"58",36.30979,-86.3461,1],[1,"59",36.31084,-86.34918,1],[1,"64",36.31386,-86.36037,1],[1,"65",36.31221,-86.35953,1],[1,"66",36.32423,-86.35673,1],[1,"67",36.32264,-86.35206,1],[1,"68",36.32486,-86.35062,1],[1,"69",36.32898,-86.34833,1],[1,"70",36.32968,-86.35367,1],[1,"71",36.32988,-86.35045,1],[1,"72",36.30514,-86.36192,1],[1,"73",36.33198,-86.34953,1],[1,"74",36.33538,-86.34777,1],[1,"75",36.33374,-86.3514,1],[1,"77",36.33784,-86.34933,1],[1,"78",36.35847,-86.35723,1],[1,"79",36.34205,-86.34837,1],[1,"80",36.35608,-86.35305,1],[1,"81",36.34796,-86.35368,1],[1,"82",36.34916,-86.35268,1],[1,"83",36.35224,-86.35735,1],[1,"84",36.35154,-86.34823,1],[1,"85",36.35539,-86.36685,1],[1,"86",36.35364,-86.36703,1],[1,"88",36.35261,-86.3712,1],[1,"89",36.35228,-86.38195,1],[1,"90",36.35061,-86.37353,1],[1,"91",36.35038,-86.38008,1],[1,"92",36.34868,-86.38303,1],[1,"93",36.33784,-86.3834,1],[1,"96",36.33731,-86.3881,1],[1,"98",36.33308,-86.38535,1],[1,"99",36.32346,-86.38638,1],[1,"100",36.32537,-86.41967,1],[1,"101",36.31698,-86.38769,1],[1,"102",36.30742,-86.3967,1],[1,"103",36.32474,-86.42407,1],[1,"104",36.33149,-86.41965,1],[1,"105",36.32466,-86.38217,1],[1,"106",36.28288,-86.31272,1],[1,"107",36.31183,-86.3423,1],[1,"108",36.32806,-86.38556,1],[1,"111",36.32208,-86.41982,1],[1,"A",36.30414,-86.26795,3],[1,"B",36.30668,-86.27315,3],[1,"C",36.32498,-86.29595,3],[1,"D",36.31899,-86.29642,3],[1,"E",36.31578,-86.2973,3],[1,"F",36.31539,-86.31052,3],[1,"G",36.31673,-86.31492,3],[1,"H",36.32008,-86.33013,3],[1,"J",36.31314,-86.34293,3],[1,"K",36.28429,-86.44272,3],[1,"L",36.30816,-86.34274,3],[1,"M",36.31862,-86.35389,3],[1,"N",36.34552,-86.37702,3],[1,"O",36.3273,-86.26289,3],[1,"P",36.32244,-86.29548,3],[2,"0",36.3238,-86.46939,1],[2,"1",36.31858,-86.46975,1],[2,"2",36.32093,-86.47164,1],[2,"3",36.31765,-86.47515,1],[2,"4",36.29449,-86.46503,1],[2,"5",36.29825,-86.46332,1],[2,"6",36.3366,-86.44395,1],[2,"7",36.29779,-86.50208,1],[2,"8",36.29358,-86.50602,1],[2,"9",36.29137,-86.50714,1],[2,"10",36.29248,-86.50262,1],[2,"11",36.28752,-86.5068,1],[2,"12",36.28722,-86.51898,1],[2,"13",36.28351,-86.52106,1],[2,"14",36.28893,-86.50871,1],[2,"15",36.28595,-86.5322,1],[2,"16",36.31263,-86.55347,1],[2,"17",36.32537,-86.46689,1],[2,"18",36.30348,-86.55823,1],[2,"19",36.33146,-86.46745,1],[2,"20",36.32715,-86.47343,1],[2,"21",36.33454,-86.44553,1],[2,"22",36.32325,-86.47447,1],[2,"23",36.32562,-86.45592,1],[2,"24",36.29162,-86.53596,1],[2,"25",36.30347,-86.50539,1],[2,"27",36.28447,-86.50641,1],[2,"28",36.26077,-86.51413,1],[2,"30",36.29129,-86.53014,1],[2,"31",36.27023,-86.63597,1],[2,"32",36.24826,-86.60004,1],[2,"33",36.29135,-86.46159,1],[2,"34",36.29628,-86.45208,1],[2,"35",36.33187,-86.48116,1],[2,"37",36.28227,-86.63111,1],[2,"38",36.30403,-86.53469,1],[2,"39",36.30872,-86.55608,1],[2,"40",36.31714,-86.49276,1],[2,"41",36.3174,-86.48457,1],[2,"43",36.32995,-86.45541,1],[2,"44",36.28147,-86.65221,1],[2,"45",36.26639,-86.63572,1],[2,"46",36.28276,-86.53806,1],[2,"47",36.25203,-86.57209,1]].map(([u, n, lat, lon, t]) => ({
+      id: `u${u}_${n}`,
+      u, n, lat, lon, t,
+      label: `Unit ${u} · Blind #${n}`,
+      badge: t === 2 ? 'Tier 2 TWRA' : t === 3 ? 'Temp Stake' : t === 5 ? 'Handicap' : 'Tier 1 Draw'
+    }));
+
 
     // ==================== OLD HICKORY MODES & SCENARIOS ====================
     // Scale: 1.5 px per yard (20y=30px, 30y=45px, 40y=60px, 60y=90px, 80y=120px)
@@ -2053,6 +2222,8 @@
       viewMode: 'spot',
       satMode: true,
       spot: loadSavedActiveSpot(),
+      twraUnitFilter: 'all',
+      activeBlindId: '',
       night: false,
       editMode: false,
       brush: 'move',
@@ -2248,6 +2419,7 @@
       state.modeId = mid;
       document.getElementById('btn-mode-boat').classList.toggle('active', mid === 'boat');
       document.getElementById('btn-mode-twra').classList.toggle('active', mid === 'twra');
+      document.getElementById('twra-finder').classList.toggle('show', mid === 'twra');
       const m = getMode();
       document.getElementById('top-title').textContent = m.name;
       document.getElementById('top-sub').textContent = m.sub;
@@ -2394,6 +2566,28 @@
         fill: '#bbf7d0', 'font-size': 12.5 * sr, 'font-weight': '700',
         'paint-order': 'stroke', stroke: '#052e16', 'stroke-width': 3.5 * sr
       }, kh.label));
+
+      // Nearby Official TWRA Blind Markers (helpful for blind orientation & 200-yd spacing!)
+      if (state.satMode) {
+        const zRef = state.viewMode === 'full' ? 17 : 18;
+        const tCenter = latLonToTile(state.spot.lat, state.spot.lon, zRef);
+        const tileSvg = tileYards(state.spot.lat, zRef) * PX_PER_YD;
+        TWRA_BLINDS.forEach(b => {
+          if (Math.abs(b.lat - state.spot.lat) > 0.015 || Math.abs(b.lon - state.spot.lon) > 0.02) return;
+          const tb = latLonToTile(b.lat, b.lon, zRef);
+          const bx = bc.x + (tb.tx - tCenter.tx) * tileSvg;
+          const by = bc.y + (tb.ty - tCenter.ty) * tileSvg;
+          if (Math.hypot(bx - bc.x, by - bc.y) < 12) return; // skip active blind itself
+          if (bx < vb.x + 12 * sr || bx > vb.x + vb.w - 12 * sr || by < vb.y + 12 * sr || by > vb.y + vb.h - 12 * sr) return;
+          G['layer-top-labels'].appendChild(el('circle', {
+            cx: bx, cy: by, r: 4.2 * sr, fill: '#ea580c', stroke: '#ffffff', 'stroke-width': 1.1 * sr
+          }));
+          G['layer-top-labels'].appendChild(el('text', {
+            x: bx, y: by - 7.5 * sr, 'text-anchor': 'middle', fill: '#fed7aa',
+            'font-size': 10 * sr, 'font-weight': '800', 'paint-order': 'stroke', stroke: '#431407', 'stroke-width': 2.8 * sr
+          }, `U${b.u} #${b.n}`));
+        });
+      }
 
       // Procedural terrain labels (only shown in Diagram mode)
       if (!state.satMode) {
@@ -2628,6 +2822,7 @@
       z: 15,
       facingDeg: state.spot.facingDeg,
       showLabels: true,
+      showBlinds: true,
       dragging: false,
       pointers: new Map(),
       pinchStartDist: 0,
@@ -2757,6 +2952,37 @@
 
       satWrap.querySelectorAll('img').forEach(im => { if (!keepSat.has(im.dataset.k)) im.remove(); });
       lblWrap.querySelectorAll('img').forEach(im => { if (!keepLbl.has(im.dataset.k)) im.remove(); });
+      // Render clickable official TWRA Blind pins on satellite picker map (Z13+)
+      const bWrap = document.getElementById('picker-blinds');
+      bWrap.innerHTML = '';
+      if (picker.showBlinds && zInt >= 13) {
+        const frag = document.createDocumentFragment();
+        TWRA_BLINDS.forEach(b => {
+          const tb = latLonToTile(b.lat, b.lon, zInt);
+          const left = cx + (tb.tx - tx) * 256;
+          const top = cy + (tb.ty - ty) * 256;
+          if (left < -20 || left > w + 20 || top < -20 || top > h + 20) return;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'blind-pin' + (b.t === 2 ? ' t2' : b.t === 3 ? ' t3' : b.t === 5 ? ' t5' : '');
+          btn.style.left = `${Math.round(left)}px`;
+          btn.style.top = `${Math.round(top)}px`;
+          btn.textContent = zInt >= 15 ? `U${b.u} #${b.n}` : `#${b.n}`;
+          btn.title = `${b.label} (${b.badge})`;
+          btn.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            picker.lat = b.lat;
+            picker.lon = b.lon;
+            picker.z = Math.max(16, zInt);
+            document.getElementById('picker-spot-name').value = `TWRA ${b.label}`;
+            renderPickerMap();
+            showToast(`Centered on ${b.label} (${b.badge})`);
+          });
+          frag.appendChild(btn);
+        });
+        bWrap.appendChild(frag);
+      }
+
       document.getElementById('picker-coord-pill').textContent = `${picker.lat.toFixed(4)}, ${picker.lon.toFixed(4)} · Z${zInt}`;
     }
 
@@ -3372,6 +3598,141 @@
       renderLogs();
       showToast('Hunt entry saved!');
     });
+
+    // ==================== TWRA BLIND SEARCH & DROPDOWN LOGIC ====================
+    function getFilteredTwraBlinds(query = '') {
+      const q = query.trim().toLowerCase().replace(/^#/, '');
+      return TWRA_BLINDS.filter(b => {
+        if (state.twraUnitFilter !== 'all' && String(b.u) !== state.twraUnitFilter) return false;
+        if (!q) return true;
+        const numL = b.n.toLowerCase();
+        const full = `u${b.u} unit ${b.u} blind ${numL} #${numL} ${b.badge.toLowerCase()}`;
+        return numL === q || numL.startsWith(q) || full.includes(q);
+      }).sort((a, b) => {
+        // Prioritize exact blind number matches first!
+        if (q) {
+          const aExact = a.n.toLowerCase() === q ? 0 : a.n.toLowerCase().startsWith(q) ? 1 : 2;
+          const bExact = b.n.toLowerCase() === q ? 0 : b.n.toLowerCase().startsWith(q) ? 1 : 2;
+          if (aExact !== bExact) return aExact - bExact;
+        }
+        return 0;
+      });
+    }
+
+    function populateTwraSelect() {
+      const sel = document.getElementById('twra-select');
+      sel.innerHTML = '';
+      const defOpt = document.createElement('option');
+      defOpt.value = '';
+      const filtered = getFilteredTwraBlinds('');
+      defOpt.textContent = `Pick Blind # (${filtered.length})…`;
+      sel.appendChild(defOpt);
+
+      const groups = [
+        { label: 'Unit 1 — Tier 2 TWRA Blinds (24–29)', items: filtered.filter(b => b.u === 1 && b.t === 2) },
+        { label: 'Unit 1 — Draw Blinds (0–111)', items: filtered.filter(b => b.u === 1 && (b.t === 1 || b.t === 5)) },
+        { label: 'Unit 1 — Temp Stake Sites (A–P)', items: filtered.filter(b => b.u === 1 && b.t === 3) },
+        { label: 'Unit 2 — Lake Blinds (0–47)', items: filtered.filter(b => b.u === 2) }
+      ];
+      groups.forEach(g => {
+        if (!g.items.length) return;
+        const og = document.createElement('optgroup');
+        og.label = g.label;
+        g.items.forEach(b => {
+          const opt = document.createElement('option');
+          opt.value = b.id;
+          const suffix = b.t === 2 ? ' (Tier 2)' : b.t === 3 ? ' (Temp)' : b.t === 5 ? ' (Handicap)' : '';
+          opt.textContent = `Unit ${b.u} · Blind #${b.n}${suffix}`;
+          if (state.activeBlindId === b.id) opt.selected = true;
+          og.appendChild(opt);
+        });
+        sel.appendChild(og);
+      });
+    }
+
+    function selectTwraBlind(b) {
+      if (!b) return;
+      state.activeBlindId = b.id;
+      state.spot = {
+        name: `TWRA ${b.label}`,
+        lat: b.lat,
+        lon: b.lon,
+        facingDeg: state.spot.facingDeg || 90
+      };
+      state.satMode = true;
+      document.getElementById('twra-search').value = `#${b.n} (Unit ${b.u})`;
+      document.getElementById('twra-ac').classList.remove('open');
+      populateTwraSelect();
+      updateSpotBar();
+      populateLogSpreadSelect();
+      renderSpreads();
+      applyWindMatch((state.spot.facingDeg + 180) % 360, 12, null);
+      showToast(`Jumped to TWRA ${b.label} (${b.badge})`);
+    }
+
+    function renderTwraAutocomplete(query) {
+      const ac = document.getElementById('twra-ac');
+      const matches = getFilteredTwraBlinds(query).slice(0, 14);
+      ac.innerHTML = '';
+      if (!matches.length) {
+        ac.innerHTML = '<div style="padding:9px 10px;font-size:12px;color:var(--muted);">No matching blind # found</div>';
+        ac.classList.add('open');
+        return;
+      }
+      matches.forEach(b => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'twra-ac-item';
+        const bCls = b.t === 2 ? ' t2' : b.t === 3 ? ' t3' : b.t === 5 ? ' t5' : '';
+        btn.innerHTML = `<span><strong>Unit ${b.u} · Blind #${b.n}</strong></span><span class="twra-badge${bCls}">${b.badge}</span>`;
+        btn.addEventListener('click', () => selectTwraBlind(b));
+        ac.appendChild(btn);
+      });
+      ac.classList.add('open');
+    }
+
+    // Wire TWRA Blind Finder events
+    document.querySelectorAll('.twra-unit-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.twraUnitFilter = btn.dataset.u;
+        document.querySelectorAll('.twra-unit-btn').forEach(x => x.classList.toggle('active', x === btn));
+        populateTwraSelect();
+        const q = document.getElementById('twra-search').value;
+        if (document.getElementById('twra-ac').classList.contains('open')) renderTwraAutocomplete(q);
+      });
+    });
+
+    const twraSearchEl = document.getElementById('twra-search');
+    twraSearchEl.addEventListener('focus', () => {
+      if (twraSearchEl.value.includes('(Unit')) twraSearchEl.value = '';
+      renderTwraAutocomplete(twraSearchEl.value);
+    });
+    twraSearchEl.addEventListener('input', () => renderTwraAutocomplete(twraSearchEl.value));
+    twraSearchEl.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        const m = getFilteredTwraBlinds(twraSearchEl.value);
+        if (m.length) selectTwraBlind(m[0]);
+      }
+    });
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.twra-search-wrap')) {
+        document.getElementById('twra-ac').classList.remove('open');
+      }
+    });
+
+    document.getElementById('twra-select').addEventListener('change', (e) => {
+      const b = TWRA_BLINDS.find(x => x.id === e.target.value);
+      if (b) selectTwraBlind(b);
+    });
+
+    document.getElementById('btn-picker-blinds').addEventListener('click', () => {
+      picker.showBlinds = !picker.showBlinds;
+      document.getElementById('btn-picker-blinds').classList.toggle('active', picker.showBlinds);
+      renderPickerMap();
+    });
+
+    populateTwraSelect();
 
     // Boot
     loadFromHash();
