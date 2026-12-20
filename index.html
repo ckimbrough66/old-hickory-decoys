@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Old Hickory Lake — Boat &amp; TWRA Blind Decoy Planner</title>
-  <meta name="description" content="Interactive waterfowl decoy spread planner for Old Hickory Lake, TN — Boat Blind (Shore) and TWRA Lake Blind setups with diver long-lines, Avian-X Kickers, Pullers, Mojos, live wind, and offline support." />
+  <meta name="description" content="Interactive waterfowl decoy spread planner for Old Hickory Lake, TN — pick any spot on a real satellite map, rotate spreads to match any cove or point, diver long-lines, Avian-X Kickers, Pullers, Mojos, live wind, and offline support." />
   <meta name="theme-color" content="#0b141a" id="meta-theme" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -43,7 +43,8 @@
       --sky: #f87171;
       --danger: #dc2626;
     }
-    body.night svg.map-svg {
+    body.night svg.map-svg,
+    body.night .picker-viewport {
       filter: sepia(100%) hue-rotate(-52deg) saturate(280%) brightness(0.62) contrast(1.15);
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -65,6 +66,7 @@
       padding-top: env(safe-area-inset-top);
       padding-bottom: env(safe-area-inset-bottom);
       background: var(--bg);
+      position: relative;
     }
     /* Top Header */
     .topbar {
@@ -152,11 +154,56 @@
       box-shadow: 0 2px 10px rgba(14, 165, 233, 0.28);
     }
 
+    /* Active Lake Spot Bar */
+    .spot-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      margin-bottom: 8px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+    .spot-info { min-width: 0; flex: 1; }
+    .spot-name {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .spot-coords {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 1px;
+      font-variant-numeric: tabular-nums;
+    }
+    .spot-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+    .pick-spot-btn {
+      border: none;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 7px 10px;
+      border-radius: 9px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
     /* Main Scroll Area */
     .content {
       flex: 1;
       overflow-y: auto;
-      padding: 10px 12px 18px;
+      padding: 9px 12px 18px;
       -webkit-overflow-scrolling: touch;
     }
     .tab-pane { display: none; }
@@ -178,7 +225,7 @@
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.2s, transform 0.2s;
-      z-index: 50;
+      z-index: 250;
       white-space: nowrap;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
     }
@@ -262,6 +309,29 @@
     .seg-btn.active {
       background: var(--accent);
       color: #ffffff;
+    }
+
+    /* Quick Rotate Strip (align blind facing to real shoreline!) */
+    .rotate-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 6px 10px;
+      background: rgba(14, 165, 233, 0.08);
+      border-top: 1px solid var(--border);
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+    .rot-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 5px 9px;
+      border-radius: 7px;
+      cursor: pointer;
     }
 
     /* Interactive Edit Bar */
@@ -711,6 +781,231 @@
     .nav-btn.active { color: var(--accent); }
     .nav-ico { font-size: 16px; line-height: 1; }
 
+    /* ==================== FULL-SCREEN LAKE MAP SPOT PICKER MODAL ==================== */
+    .spot-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      max-width: 560px;
+      margin: 0 auto;
+      z-index: 150;
+      background: var(--bg);
+      flex-direction: column;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    .spot-modal.open { display: flex; }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px 8px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .modal-head h2 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 800;
+    }
+    .modal-head p {
+      margin: 1px 0 0;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .jump-strip {
+      display: flex;
+      gap: 5px;
+      overflow-x: auto;
+      padding: 7px 10px;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      scrollbar-width: none;
+      flex-shrink: 0;
+    }
+    .jump-strip::-webkit-scrollbar { display: none; }
+    .jump-chip {
+      flex-shrink: 0;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 6px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .jump-chip.gps {
+      border-color: rgba(34, 197, 94, 0.55);
+      color: var(--ok);
+      background: rgba(34, 197, 94, 0.12);
+    }
+    .jump-chip.saved {
+      border-color: rgba(234, 179, 8, 0.55);
+      color: #fde047;
+      background: rgba(234, 179, 8, 0.12);
+    }
+    .jump-del {
+      margin-left: 3px;
+      color: #fca5a5;
+      font-weight: 800;
+      padding: 0 2px;
+    }
+
+    .picker-viewport {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+      background: #0d1f2b;
+      touch-action: none;
+      cursor: grab;
+      min-height: 220px;
+    }
+    .picker-viewport:active { cursor: grabbing; }
+    .picker-tiles, .picker-labels {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .picker-tiles img, .picker-labels img {
+      position: absolute;
+      width: 256px;
+      height: 256px;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+    .picker-reticle {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 140px;
+      height: 140px;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      z-index: 10;
+    }
+    .picker-zoom-stack {
+      position: absolute;
+      right: 10px;
+      top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      z-index: 15;
+    }
+    .zoom-fab {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(11, 20, 26, 0.86);
+      color: #ffffff;
+      font-size: 18px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+    }
+    .zoom-fab.sm {
+      font-size: 10.5px;
+      font-weight: 800;
+    }
+    .zoom-fab.active {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+    .picker-coord-pill {
+      position: absolute;
+      left: 10px;
+      bottom: 10px;
+      padding: 5px 9px;
+      border-radius: 8px;
+      background: rgba(11, 20, 26, 0.86);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #f8fafc;
+      font-size: 11px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      z-index: 15;
+      pointer-events: none;
+    }
+    .picker-hint-pill {
+      position: absolute;
+      left: 10px;
+      top: 10px;
+      padding: 5px 9px;
+      border-radius: 8px;
+      background: rgba(11, 20, 26, 0.84);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #e0f2fe;
+      font-size: 11px;
+      font-weight: 700;
+      z-index: 15;
+      pointer-events: none;
+    }
+
+    .modal-foot {
+      padding: 10px 12px 12px;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .facing-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .facing-row input[type="range"] {
+      flex: 1;
+      accent-color: var(--accent);
+    }
+    .facing-quick {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 4px;
+      margin-bottom: 8px;
+    }
+    .f-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 5px 2px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .f-btn.active {
+      background: var(--orange);
+      border-color: var(--orange);
+      color: #ffffff;
+    }
+    .save-row {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .save-row input {
+      flex: 1;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-size: 12.5px;
+      padding: 8px 10px;
+      font-family: inherit;
+    }
+
     @keyframes dashflow { to { stroke-dashoffset: -28; } }
     .flight-flow { animation: dashflow 1.4s linear infinite; }
     .wind-flow { animation: dashflow 2.2s linear infinite; }
@@ -748,8 +1043,20 @@
       <!-- TAB 1: SPREADS -->
       <section id="tab-spreads" class="tab-pane active">
         <div id="shared-banner" class="shared-banner">
-          <span>Viewing shared custom spread</span>
+          <span>Viewing shared Old Hickory spread</span>
           <button id="btn-clear-shared" type="button" class="pill-btn" style="padding:3px 8px;">Reset</button>
+        </div>
+
+        <!-- Pick Any Spot on Old Hickory Lake Bar -->
+        <div class="spot-bar">
+          <div class="spot-info">
+            <div id="spot-bar-name" class="spot-name">📍 Barton's Creek (Unit I)</div>
+            <div id="spot-bar-coords" class="spot-coords">36.3045, -86.3655 · Facing E (90°)</div>
+          </div>
+          <div class="spot-actions">
+            <button id="btn-sat-toggle" type="button" class="pill-btn active">Sat</button>
+            <button id="btn-pick-spot" type="button" class="pick-spot-btn">📍 Pick Spot</button>
+          </div>
         </div>
 
         <div id="scenario-chips" class="chip-row"></div>
@@ -778,7 +1085,7 @@
               <button data-brush="erase" type="button" class="brush-btn">Erase</button>
             </div>
             <div class="edit-hint">
-              <span id="drag-readout">Drag any decoy or tap lake to place · Share sends your custom spread!</span>
+              <span id="drag-readout">Drag any decoy or tap lake to place · Share sends your spot &amp; spread!</span>
               <button id="btn-reset-spread" type="button" class="pill-btn" style="padding:3px 8px;">Reset</button>
             </div>
           </div>
@@ -830,61 +1137,44 @@
                 </marker>
               </defs>
 
-              <!-- TERRAIN 1: BOAT BLIND (Wooded Willow Point + Sheltered Cove + Main-Lake Channel) -->
+              <!-- TERRAIN 1: PROCEDURAL BOAT BLIND (Offline / Diagram fallback) -->
               <g id="terrain-boat">
                 <rect x="0" y="0" width="760" height="520" fill="url(#deepLake)" />
                 <rect x="0" y="0" width="760" height="520" fill="url(#waterRipple)" />
-
-                <!-- Shallow shoreline flat & sheltered cove water (2-5 ft) -->
                 <path d="M 210 0 L 420 0 C 430 75, 455 150, 466 235 C 472 288, 452 355, 422 425 C 398 475, 385 500, 376 520 L 210 520 Z" fill="url(#shallowShelf)" opacity="0.72" />
-                <!-- Sheltered Creek Cove subtle calm pocket -->
                 <ellipse cx="305" cy="170" rx="68" ry="48" fill="url(#coveWater)" opacity="0.55" />
-
-                <!-- Subtle Main-Lake Channel Drop-Off Contour (8-15 ft) -->
                 <path d="M 462 0 C 468 95, 488 188, 492 260 C 495 335, 468 425, 442 520" fill="none" stroke="#38bdf8" stroke-opacity="0.22" stroke-width="1.6" stroke-dasharray="6 5" />
-
-                <!-- Distant Cumberland River Channel Island (visible in Full view) -->
                 <path d="M 608 74 C 632 58, 675 64, 692 88 C 704 108, 690 132, 658 140 C 626 146, 598 130, 594 106 C 591 92, 598 81, 608 74 Z" fill="#27402a" stroke="#57644b" stroke-width="3" />
                 <path d="M 608 74 C 632 58, 675 64, 692 88 C 704 108, 690 132, 658 140 C 626 146, 598 130, 594 106 C 591 92, 598 81, 608 74 Z" fill="url(#willowTimber)" />
-
-                <!-- Western Wooded Shoreline with Sheltered Cove + Willow Point -->
                 <path d="M 0 0 L 318 0 C 314 38, 304 68, 272 95 C 234 124, 214 148, 222 180 C 232 212, 278 224, 326 238 C 344 244, 353 252, 352 266 C 350 280, 332 290, 320 314 C 308 338, 304 378, 286 432 C 272 472, 258 498, 246 520 L 0 520 Z" fill="url(#shoreLand)" />
                 <path d="M 0 0 L 318 0 C 314 38, 304 68, 272 95 C 234 124, 214 148, 222 180 C 232 212, 278 224, 326 238 C 344 244, 353 252, 352 266 C 350 280, 332 290, 320 314 C 308 338, 304 378, 286 432 C 272 472, 258 498, 246 520 L 0 520 Z" fill="url(#willowTimber)" />
-                <!-- Natural Riprap / Willow Waterline Edge -->
                 <path d="M 318 0 C 314 38, 304 68, 272 95 C 234 124, 214 148, 222 180 C 232 212, 278 224, 326 238 C 344 244, 353 252, 352 266 C 350 280, 332 290, 320 314 C 308 338, 304 378, 286 432 C 272 472, 258 498, 246 520" fill="none" stroke="#6c7a58" stroke-width="5.5" stroke-linecap="round" opacity="0.88" />
                 <path d="M 318 0 C 314 38, 304 68, 272 95 C 234 124, 214 148, 222 180 C 232 212, 278 224, 326 238 C 344 244, 353 252, 352 266 C 350 280, 332 290, 320 314 C 308 338, 304 378, 286 432 C 272 472, 258 498, 246 520" fill="none" stroke="#a3b18a" stroke-width="1.6" stroke-linecap="round" opacity="0.55" />
               </g>
 
-              <!-- TERRAIN 2: TWRA LAKE BLIND (Fixed Stake Blind on Open Bay / Unit 1 Crop) -->
+              <!-- TERRAIN 2: PROCEDURAL TWRA LAKE BLIND (Offline / Diagram fallback) -->
               <g id="terrain-twra" style="display:none;">
                 <rect x="0" y="0" width="760" height="520" fill="url(#deepLake)" />
                 <rect x="0" y="0" width="760" height="520" fill="url(#waterRipple)" />
-
-                <!-- Shallow WMA Smartweed / Willow Marsh Bench -->
                 <path d="M 240 0 L 420 0 C 430 110, 444 205, 440 285 C 436 375, 412 455, 396 520 L 220 520 Z" fill="url(#shallowShelf)" opacity="0.72" />
-                <!-- Unit 2 Deep Channel Drop-Off -->
                 <path d="M 455 0 C 464 115, 474 210, 468 295 C 462 385, 440 455, 422 520" fill="none" stroke="#38bdf8" stroke-opacity="0.22" stroke-width="1.6" stroke-dasharray="6 5" />
-
-                <!-- Optional Unit 1 Flooded Corn/Milo Sub-Impoundment Overlay -->
                 <g id="terrain-twra-crop" style="display:none;">
                   <rect x="260" y="0" width="350" height="520" fill="url(#floodedCrop)" opacity="0.88" />
                   <rect x="260" y="0" width="350" height="520" fill="url(#cropRows)" />
-                  <!-- Cleared water pocket right in front of Unit 1 Blind -->
                   <ellipse cx="378" cy="260" rx="68" ry="62" fill="#1e3c48" opacity="0.85" />
                   <ellipse cx="378" cy="260" rx="68" ry="62" fill="url(#waterRipple)" />
-                  <!-- Far impoundment levee & timber -->
                   <path d="M 595 0 L 760 0 L 760 520 L 575 520 C 584 370, 590 190, 595 0 Z" fill="#233728" />
                   <path d="M 595 0 L 760 0 L 760 520 L 575 520 C 584 370, 590 190, 595 0 Z" fill="url(#willowTimber)" />
                   <path d="M 595 0 C 590 190, 584 370, 575 520" fill="none" stroke="#7d725c" stroke-width="8" />
                 </g>
-
-                <!-- Western WMA Wooded Bank behind the Fixed Stake Blind -->
                 <path d="M 0 0 L 278 0 C 284 85, 290 165, 286 248 C 284 328, 268 425, 250 520 L 0 520 Z" fill="url(#shoreLand)" />
                 <path d="M 0 0 L 278 0 C 284 85, 290 165, 286 248 C 284 328, 268 425, 250 520 L 0 520 Z" fill="url(#willowTimber)" />
                 <path d="M 278 0 C 284 85, 290 165, 286 248 C 284 328, 268 425, 250 520" fill="none" stroke="#6c7a58" stroke-width="5.5" />
-                <!-- Boat hide willow brush behind stake blind -->
                 <ellipse cx="298" cy="260" rx="14" ry="20" fill="#2c4a2e" opacity="0.72" />
               </g>
+
+              <!-- TRUE-SCALE SATELLITE IMAGERY LAYER (Esri World Imagery for exact picked OHL spot!) -->
+              <g id="layer-sat-tiles"></g>
 
               <g id="layer-ranges"></g>
               <g id="layer-kill-oval"></g>
@@ -895,6 +1185,13 @@
               <g id="layer-top-labels"></g>
               <g id="layer-hud"></g>
             </svg>
+          </div>
+
+          <!-- Quick Facing Alignment Strip (line spread up to your exact satellite shoreline!) -->
+          <div id="rotate-bar" class="rotate-bar">
+            <button id="btn-rot-left" type="button" class="rot-btn">↺ −15°</button>
+            <span id="rot-readout" style="color:var(--sky);">Spread Facing: E (90°)</span>
+            <button id="btn-rot-right" type="button" class="rot-btn">+15° ↻</button>
           </div>
 
           <div id="map-legend" class="legend-bar"></div>
@@ -942,7 +1239,7 @@
       <section id="tab-wind" class="tab-pane">
         <div class="weather-banner">
           <div>
-            <div class="sec-kicker">Old Hickory Lake, TN Live Weather</div>
+            <div id="wx-kicker" class="sec-kicker">Old Hickory Lake Live Weather</div>
             <div id="wx-status" style="font-size:14px;font-weight:800;margin-top:2px;">Tap Refresh for live wind</div>
             <div id="wx-detail" style="font-size:11.5px;color:var(--muted);margin-top:2px;">Works 100% offline with manual/compass dial below</div>
           </div>
@@ -952,7 +1249,7 @@
         <div class="card card-pad">
           <div id="wind-mode-label" class="sec-kicker">Wind Matcher · Boat Blind</div>
           <h2 class="sec-title">Where is the wind blowing FROM?</h2>
-          <p class="sec-summary">Tap a wind direction, or point the top of your phone into the wind at the ramp and tap <strong>Use Compass</strong>.</p>
+          <p id="wind-facing-hint" class="sec-summary">Tap a wind direction, or point the top of your phone into the wind at the ramp and tap <strong>Use Compass</strong>.</p>
 
           <div class="dial-grid">
             <button class="dir-btn" data-deg="0">N</button>
@@ -992,10 +1289,11 @@
         <div class="rules-card">
           <div class="sec-kicker">TWRA Old Hickory WMA Quick Rules</div>
           <ul>
+            <li><strong>3:00 p.m. CST Cutoff:</strong> Legal shooting hours on Old Hickory WMA end at <strong>3:00 p.m. CST</strong> during Nov–Feb season (except last day of each segment).</li>
             <li><strong>200-Yd Buffer:</strong> Boat &amp; temporary blinds must stay at least <strong>200 yards</strong> from permanent TWRA blinds and other hunting parties.</li>
             <li><strong>Tier 4 Boat Sites:</strong> Hunt within <strong>25 ft</strong> of stake/GPS; remove boat, blind &amp; decoys daily. First party on site before legal shooting time has priority.</li>
             <li><strong>Tier 2 Permanent Blinds:</strong> No access before <strong>4:00 a.m.</strong>; max <strong>8 adults</strong>; permittee must be present. Regular Nov–Feb WMA hunting from registered/staked sites only.</li>
-            <li><strong>Units:</strong> <strong>Unit I</strong> = upstream of Hwy 109 (Barton's Creek, Canoe Branch, Lock 5 Refuge, flooded crops); <strong>Unit II</strong> = Hwy 109 down to Old Hickory Dam (big water &amp; divers).</li>
+            <li><strong>Units:</strong> <strong>Unit I</strong> = upstream of Hwy 109 (Barton's Creek, Canoe Branch, Bledsoe Creek, Lock 5 Refuge); <strong>Unit II</strong> = Hwy 109 down to Old Hickory Dam (Station Camp, Drakes Creek, big water).</li>
           </ul>
         </div>
 
@@ -1003,7 +1301,7 @@
           <strong>Save as an App on iPhone or Android:</strong><br/>
           • <strong>iPhone (Safari):</strong> Tap <strong>Share</strong> → <strong>Add to Home Screen</strong>.<br/>
           • <strong>Android (Chrome):</strong> Tap <strong>⋮ Menu</strong> → <strong>Install app</strong>.<br/>
-          Works <strong>100% offline</strong> in any Old Hickory cove or river channel.
+          Satellite spots you view at home or the ramp stay cached for <strong>offline</strong> coves.
         </div>
 
         <div class="card card-pad">
@@ -1035,8 +1333,8 @@
             <select id="log-spread"></select>
           </div>
           <div class="field" style="margin-bottom:10px;">
-            <label for="log-notes">Notes (ramp, water level, Unit I/II, flights)</label>
-            <textarea id="log-notes" rows="2" placeholder="Unit II point — bluebills ran the 2nd long-line hard at 7:45..."></textarea>
+            <label for="log-notes">Notes (spot, ramp, water level, flights)</label>
+            <textarea id="log-notes" rows="2" placeholder="Barton's Creek point — bluebills ran the 2nd long-line hard at 7:45..."></textarea>
           </div>
           <button id="btn-save-log" type="button" class="btn-primary">Save Hunt Entry</button>
           <div id="log-entries"></div>
@@ -1059,6 +1357,67 @@
         <span>Bag &amp; Rules</span>
       </button>
     </nav>
+
+    <!-- FULL-SCREEN INTERACTIVE OLD HICKORY LAKE SATELLITE SPOT PICKER -->
+    <div id="spot-modal" class="spot-modal" aria-hidden="true">
+      <div class="modal-head">
+        <div>
+          <h2>Pick Spot on Old Hickory Lake</h2>
+          <p>Drag satellite map to center crosshair on your boat or blind</p>
+        </div>
+        <button id="btn-close-picker" type="button" class="pill-btn">Close</button>
+      </div>
+
+      <div id="jump-strip" class="jump-strip"></div>
+
+      <div id="picker-viewport" class="picker-viewport">
+        <div id="picker-tiles" class="picker-tiles"></div>
+        <div id="picker-labels" class="picker-labels"></div>
+
+        <!-- Center Target Crosshair + Blind Facing Cone Preview -->
+        <svg id="picker-reticle" class="picker-reticle" viewBox="-70 -70 140 140">
+          <g id="reticle-cone">
+            <path d="M 0 0 L 42 -42 A 60 60 0 0 1 42 42 Z" fill="#f97316" fill-opacity="0.24" stroke="#fb923c" stroke-width="1.5" stroke-dasharray="4 3" />
+            <polygon points="10,-5 18,0 10,5" fill="#ffffff" stroke="#7c2d12" stroke-width="0.9" />
+          </g>
+          <circle cx="0" cy="0" r="24" fill="none" stroke="#ffffff" stroke-opacity="0.55" stroke-width="1.2" stroke-dasharray="3 3" />
+          <line x1="-14" y1="0" x2="14" y2="0" stroke="#ffffff" stroke-width="1.4" />
+          <line x1="0" y1="-14" x2="0" y2="14" stroke="#ffffff" stroke-width="1.4" />
+          <circle cx="0" cy="0" r="5" fill="#f97316" stroke="#ffffff" stroke-width="2" />
+        </svg>
+
+        <div class="picker-hint-pill">Drag to pan · Pinch or +/− to zoom</div>
+        <div id="picker-coord-pill" class="picker-coord-pill">36.3045, -86.3655 · Z16</div>
+
+        <div class="picker-zoom-stack">
+          <button id="btn-zoom-in" type="button" class="zoom-fab" aria-label="Zoom in">+</button>
+          <button id="btn-zoom-out" type="button" class="zoom-fab" aria-label="Zoom out">−</button>
+          <button id="btn-picker-labels" type="button" class="zoom-fab sm active" aria-label="Toggle map labels">LBL</button>
+        </div>
+      </div>
+
+      <div class="modal-foot">
+        <div class="facing-row">
+          <span style="font-size:11.5px;font-weight:800;white-space:nowrap;">Blind Facing: <span id="picker-facing-val" style="color:var(--sky);">E (90°)</span></span>
+          <input id="picker-facing-slider" type="range" min="0" max="355" step="5" value="90" />
+        </div>
+        <div class="facing-quick">
+          <button class="f-btn" data-f="0" type="button">N</button>
+          <button class="f-btn" data-f="45" type="button">NE</button>
+          <button class="f-btn active" data-f="90" type="button">E</button>
+          <button class="f-btn" data-f="135" type="button">SE</button>
+          <button class="f-btn" data-f="180" type="button">S</button>
+          <button class="f-btn" data-f="225" type="button">SW</button>
+          <button class="f-btn" data-f="270" type="button">W</button>
+          <button class="f-btn" data-f="315" type="button">NW</button>
+        </div>
+        <div class="save-row">
+          <input id="picker-spot-name" type="text" placeholder="Name this spot (e.g. Barton's Point, Blind #42)" />
+          <button id="btn-save-spot" type="button" class="btn-secondary" style="white-space:nowrap;">★ Save</button>
+        </div>
+        <button id="btn-apply-spot" type="button" class="btn-primary">Use This Spot &amp; Open Spread</button>
+      </div>
+    </div>
   </div>
 
   <div id="toast" class="toast"></div>
@@ -1109,7 +1468,6 @@
       return out;
     }
 
-    // Build a clean diver long-line (each bird tagged with lineGroup so mainline cord renders dynamically)
     function longLine(points, count, lineGroup, off = 400) {
       const out = [];
       for (let i = 0; i < count; i++) {
@@ -1134,6 +1492,72 @@
       return { x, y, type, jitter };
     }
 
+    // ==================== WEB MERCATOR & ROTATION MATH ====================
+    function latLonToTile(lat, lon, z) {
+      const n = Math.pow(2, z);
+      const tx = ((lon + 180) / 360) * n;
+      const latRad = (lat * Math.PI) / 180;
+      const ty = ((1 - Math.log(Math.tan(latRad) + 1 / Math.cos(latRad)) / Math.PI) / 2) * n;
+      return { tx, ty };
+    }
+
+    function tileToLatLon(tx, ty, z) {
+      const n = Math.pow(2, z);
+      const lon = (tx / n) * 360 - 180;
+      const nLat = Math.PI - (2 * Math.PI * ty) / n;
+      const lat = (180 / Math.PI) * Math.atan(0.5 * (Math.exp(nLat) - Math.exp(-nLat)));
+      return { lat, lon };
+    }
+
+    function tileYards(lat, z) {
+      const metersPerPx = (156543.03392 * Math.cos((lat * Math.PI) / 180)) / Math.pow(2, z);
+      return metersPerPx * 256 * 1.0936133;
+    }
+
+    function rotPt(x, y, cx, cy, deg) {
+      if (!deg) return { x, y };
+      const r = (deg * Math.PI) / 180;
+      const c = Math.cos(r), s = Math.sin(r);
+      const dx = x - cx, dy = y - cy;
+      return { x: cx + dx * c - dy * s, y: cy + dx * s + dy * c };
+    }
+
+    function rotateSvgPath(d, cx, cy, deg) {
+      if (!deg) return d;
+      const tokens = d.match(/[A-Za-z]|-?\d*\.?\d+/g);
+      if (!tokens) return d;
+      const out = [];
+      let i = 0;
+      while (i < tokens.length) {
+        const cmd = tokens[i++];
+        out.push(cmd);
+        if (cmd === 'M' || cmd === 'L') {
+          const p = rotPt(Number(tokens[i++]), Number(tokens[i++]), cx, cy, deg);
+          out.push(p.x.toFixed(1), p.y.toFixed(1));
+        } else if (cmd === 'C') {
+          while (i < tokens.length && !/^[A-Za-z]$/.test(tokens[i])) {
+            const p1 = rotPt(Number(tokens[i++]), Number(tokens[i++]), cx, cy, deg);
+            const p2 = rotPt(Number(tokens[i++]), Number(tokens[i++]), cx, cy, deg);
+            const p3 = rotPt(Number(tokens[i++]), Number(tokens[i++]), cx, cy, deg);
+            out.push(p1.x.toFixed(1), p1.y.toFixed(1), p2.x.toFixed(1), p2.y.toFixed(1), p3.x.toFixed(1), p3.y.toFixed(1));
+          }
+        }
+      }
+      return out.join(' ');
+    }
+
+    // ==================== OLD HICKORY LAKE LANDMARKS ====================
+    const OHL_LANDMARKS = [
+      { name: "Barton's Creek (Unit I)", short: "Barton's Creek", lat: 36.3049, lon: -86.3627, z: 16, facing: 90 },
+      { name: 'Canoe Branch (Unit I)', short: 'Canoe Branch', lat: 36.3446, lon: -86.2817, z: 15, facing: 180 },
+      { name: 'Bledsoe Creek (Unit I)', short: 'Bledsoe Creek', lat: 36.3740, lon: -86.3570, z: 15, facing: 135 },
+      { name: "Lock 5 / Hunter's Pt", short: 'Lock 5', lat: 36.3037, lon: -86.2626, z: 15, facing: 180 },
+      { name: 'Hwy 109 Bridge', short: 'Hwy 109', lat: 36.3220, lon: -86.4470, z: 14, facing: 90 },
+      { name: 'Station Camp (Unit II)', short: 'Station Camp', lat: 36.3310, lon: -86.4805, z: 15, facing: 150 },
+      { name: 'Drakes Creek (Unit II)', short: 'Drakes Creek', lat: 36.2662, lon: -86.6079, z: 15, facing: 135 },
+      { name: 'Old Hickory Dam (Unit II)', short: 'OHL Dam', lat: 36.2967, lon: -86.6583, z: 14, facing: 90 }
+    ];
+
     // ==================== OLD HICKORY MODES & SCENARIOS ====================
     // Scale: 1.5 px per yard (20y=30px, 30y=45px, 40y=60px, 60y=90px, 80y=120px)
     const MODES = {
@@ -1141,8 +1565,6 @@
         id: 'boat',
         name: 'Old Hickory Boat Blind',
         sub: 'Shoreline Boat Hide · Old Hickory Lake, TN',
-        lat: 36.310,
-        lon: -86.390,
         pxPerYd: 1.5,
         kind: 'boat',
         quickBtns: ['Calm / Blow', 'Divers', 'Canadas'],
@@ -1155,25 +1577,25 @@
           {
             id: 'bpoint',
             short: 'Point · Wind Back',
-            kicker: 'Boat Blind · Wooded Shoreline Point (NW / W Wind)',
+            kicker: 'Boat Blind · Wooded Shoreline Point (Wind at Back)',
             title: 'Point J-Hook — Wind at Back',
-            windLabel: 'NW → SE',
+            windLabel: 'Wind at Back',
             windBlowDeg: 45,
             shootDirDeg: 25,
-            blind: { x: 350, y: 260, rotDeg: 22, label: 'BOAT BLIND', labelSide: 'left' },
+            blind: { x: 350, y: 260, rotDeg: 22, label: 'BOAT BLIND' },
             count: '3–4 doz Mallards + Divers',
-            hole: '22–34 yds ESE (32y pocket)',
+            hole: '22–34 yds out front (32y pocket)',
             hide: 'Tucked in point willows · Wind at back',
-            motion: 'Puller + 2 Avian-X Kickers · Mojo SE tail',
+            motion: 'Puller + 2 Avian-X Kickers · Mojo outer tail',
             killHole: { x: 394, y: 277, rx: 22, ry: 15, rot: 20, label: 'Kill Pocket (22–34y)' },
-            summary: 'Your #1 cold-front boat blind setup on Old Hickory. Tuck your boat deep into the lee willows of a wooded point with the NW wind at your back, run a 65-yd J-tail out toward the main channel with a Mojo, and let your Avian-X Kickers + Puller finish birds right in the calm pocket.',
+            summary: 'Your #1 cold-front boat blind setup on Old Hickory. Tuck your boat deep into the lee willows of a wooded point with wind at your back, run a 65-yd J-tail out toward open water with a Mojo, and let your Avian-X Kickers + Puller finish birds right in the calm pocket.',
             bullets: [
               'Push the boat bow-in or parallel tight against the willow point with fastgrass matching the shoreline bank—break up the straight top rail with real willow limbs.',
-              'Tuck 10 calm sleepers tight in the sheltered point lee (15–32 yds NE/N) plus 2 Avian-X Bottoms-Up Kickers on the inner pocket lip.',
-              'Stretch a bright drake J-tail 40 to 70 yds SE toward the main channel with 1–2 Mojos on the far tail to pull Cumberland River traffic.',
+              'Tuck 10 calm sleepers tight in the sheltered upwind lee (15–32 yds) plus 2 Avian-X Bottoms-Up Kickers on the inner pocket lip.',
+              'Stretch a bright drake J-tail 40 to 70 yds downwind toward the main channel with 1–2 Mojos on the far tail to pull lake traffic.',
               'Anchor your Puller on the downwind edge of the 22–34 yd kill pocket (line straight back to the boat cockpit).'
             ],
-            sun: 'Dec sunrise (119.6° ESE) hits the water straight ahead—wear dark face masks and keep dogs/guns tucked below the blind rail until wings lock.',
+            sun: 'Dec sunrise sits at 119.6° ESE—check the yellow Sunrise arrow on your picked spot so glare doesn\'t hit your blind face.',
             decoys: [
               ...trail([[368, 224], [392, 232], [414, 244]], 10, 9, 'sleeper', 10),
               ...trail([[422, 258], [438, 286], [448, 314], [456, 342]], 18, 12, 'duck', 40),
@@ -1198,20 +1620,20 @@
             windLabel: 'Calm / Lee Pocket',
             windBlowDeg: 55,
             shootDirDeg: 18,
-            blind: { x: 236, y: 168, rotDeg: 18, label: 'BOAT BLIND', labelSide: 'left' },
+            blind: { x: 236, y: 168, rotDeg: 18, label: 'BOAT BLIND' },
             count: '14–20 Puddlers (Small & Natural)',
-            hole: '18–30 yds ESE (calm pocket)',
+            hole: '18–30 yds out front (calm pocket)',
             hide: 'Tucked in buckbrush / cove bank',
             motion: '2 Avian-X Kickers + Puller (NO Mojos!)',
             killHole: { x: 278, y: 178, rx: 20, ry: 14, rot: 12, label: 'Cove Hole (18–30y)' },
             summary: 'When Old Hickory main water is either dead-glassy bluebird OR white-capping 20+ mph, duck into a sheltered creek pocket. Leave Mojos in the boat—strip down to 16 realistic mallards/gadwall and let your Avian-X Kickers + Puller create live feeding ripples.',
             bullets: [
               'Hide the boat flush inside shoreline buckbrush or fallen timber on the upwind cove corner—birds drop straight down into coves and inspect from overhead.',
-              'Set 2–3 loose family pairs + a 6-sleeper loafing pod tight along the calm north bank (15–30 yds).',
+              'Set 2–3 loose family pairs + a 6-sleeper loafing pod tight along the calm upwind bank (15–30 yds).',
               'Run 2 Avian-X Bottoms-Up Kickers on opposite rims of the 18–30 yd pocket plus your Puller right in the throat for constant realistic water movement.',
               'Keep Mojos OFF inside tight sheltered coves—flashing blades bounce off the trees and flare educated Middle TN mallards & wood ducks.'
             ],
-            sun: 'Cove trees shade the water for the first 40 minutes after legal light—huge advantage for staying hidden, but watch overhead limb clearance before calling the shot.',
+            sun: 'Cove trees shade the water for the first 40 minutes after legal light—huge advantage for staying hidden, but check overhead limb clearance before calling the shot.',
             decoys: [
               ...cluster(264, 140, 6, 12, 7, 'sleeper', 110),
               ...cluster(312, 162, 5, 11, 8, 'duck', 130),
@@ -1230,32 +1652,29 @@
             short: 'Diver Long-Lines',
             kicker: 'Boat Blind · Main-Lake Point (Bluebills / Cans / Ringnecks)',
             title: '2 Long-Lines + Shallow Puddler Pod',
-            windLabel: 'NW → SE (10–18 mph)',
+            windLabel: '10–18 mph Blow',
             windBlowDeg: 40,
             shootDirDeg: 18,
-            blind: { x: 350, y: 260, rotDeg: 18, label: 'BOAT BLIND', labelSide: 'left' },
+            blind: { x: 350, y: 260, rotDeg: 18, label: 'BOAT BLIND' },
             count: '24–36 Divers + 12 Puddlers',
-            hole: '24–38 yds E/ESE (funnel mouth)',
+            hole: '24–38 yds out front (funnel mouth)',
             hide: 'Rocky / willow point on channel edge',
             motion: '2 Diver Long-Lines + 2 Avian-X Kickers',
             killHole: { x: 400, y: 274, rx: 24, ry: 16, rot: 14, label: 'Diver Funnel (24–38y)' },
-            summary: 'Classic Old Hickory Unit II main-lake diver spread! Run two 12-bird long-lines of high-contrast black-and-white bluebills/canvasbacks/ringnecks from 30 yds out to 105 yds across the channel drop-off to funnel low-flying divers right into your kill hole.',
+            summary: 'Classic Old Hickory main-lake diver spread! Run two 12-bird long-lines of high-contrast black-and-white bluebills/canvasbacks/ringnecks from 30 yds out to 105 yds across the channel drop-off to funnel low-flying divers right into your kill hole.',
             bullets: [
-              'Anchor two diver long-lines (12 birds each, 5–6 ft dropper clips, heavy 3–5 lb end weights) angle-funneling from 32 yds out to 95–105 yds across the 10–18 ft channel drop.',
+              'Anchor two diver long-lines (12 birds each, 5–6 ft dropper clips, heavy 3–5 lb end weights) angle-funneling from 32 yds out to 95–105 yds across the channel drop.',
               'Leave a clean 25–30 yd landing alley between the two long-line heads right at 24–38 yds in front of the boat blind.',
-              'Stage 10–12 shallow mallards/gadwall + 2 Avian-X Bottoms-Up Kickers tight in the shallow point water (15–30 yds NE) for passing puddlers.',
+              'Stage 10–12 shallow mallards/gadwall + 2 Avian-X Bottoms-Up Kickers tight in the shallow point water (15–30 yds) for passing puddlers.',
               'Keep boat motor tilted & dog ramp clear of the nearest long-line anchor so retrieves never tangle the mainline.'
             ],
-            sun: 'Divers fly low and fast right off the wave tops—keep bright white-backed drakes on the outer tail of each long-line for maximum visibility from 1/2 mile downriver.',
+            sun: 'Divers fly low and fast right off the wave tops—put bright white-backed drakes on the outer tail of each long-line for maximum visibility downriver.',
             decoys: [
-              // Shallow puddler + Kicker confidence pod near point
               ...cluster(372, 224, 9, 13, 8, 'duck', 210),
               pt(380, 242, 'kicker', 10),
               pt(396, 250, 'kicker', -12),
               pt(392, 272, 'motion', 0),
-              // Diver Long-Line #1 (North/outer channel line)
               ...longLine([[426, 256], [462, 266], [500, 278]], 12, 1, 240),
-              // Diver Long-Line #2 (South/downwind main funnel line)
               ...longLine([[406, 304], [442, 326], [486, 354]], 12, 2, 280)
             ],
             flights: [
@@ -1266,25 +1685,25 @@
           {
             id: 'bcross',
             short: 'Crosswind Bank',
-            kicker: 'Boat Blind · Willow Bank (SW / S Crosswind)',
+            kicker: 'Boat Blind · Willow Bank (Crosswind)',
             title: 'Upwind Blocker + Crossing Runway',
-            windLabel: 'SW → NE',
+            windLabel: 'Crosswind',
             windBlowDeg: 315,
             shootDirDeg: 5,
-            blind: { x: 320, y: 326, rotDeg: 10, label: 'BOAT BLIND', labelSide: 'left' },
+            blind: { x: 320, y: 326, rotDeg: 10, label: 'BOAT BLIND' },
             count: '3–4 doz Mixed Puddlers',
-            hole: '22–34 yds E/ENE (crossing)',
+            hole: '22–34 yds out front (crossing)',
             hide: 'Boat parallel to willow bank',
-            motion: 'Puller + 2 Avian-X Kickers · Mojo NE tail',
+            motion: 'Puller + 2 Avian-X Kickers · Mojo downwind tail',
             killHole: { x: 368, y: 324, rx: 22, ry: 15, rot: -15, label: 'Crossing Hole (22–34y)' },
-            summary: 'On a SW/South crosswind along a straight Old Hickory willow bank, stack a dense upwind blocker pod to your right (South) and stretch a 70-yd NE tail with a Mojo so ducks slide right-to-left across the boat barrels.',
+            summary: 'On a crosswind along a straight Old Hickory willow bank, stack a dense upwind blocker pod on your upwind flank and stretch a 70-yd downwind tail with a Mojo so ducks slide right across the boat barrels.',
             bullets: [
-              'Tuck the boat dead-parallel against the willow bank with bow pointing into the SW wind so waves never slap the transom.',
-              'Pack 12–14 tight sleepers & mallards 22–45 yds S/SE (upwind right flank) to stop flocks from landing short past your right shooter.',
-              'Stretch a 16-bird downwind tail 40–75 yds NE with 1 Mojo on the far outer tip to draw open-bay birds.',
+              'Tuck the boat dead-parallel against the willow bank with bow pointed into the wind so waves never slap the transom.',
+              'Pack 12–14 tight sleepers & mallards 22–45 yds upwind to stop flocks from landing short past your flank shooter.',
+              'Stretch a 16-bird downwind tail 40–75 yds out with 1 Mojo on the far outer tip to draw open-bay birds.',
               'Run your Puller + 2 Avian-X Kickers in the clean 22–34 yd crossing pocket straight out front.'
             ],
-            sun: 'Looking E/ENE keeps sunrise slightly right—stay low in the boat blind as birds swing wide over the main channel before locking SW.',
+            sun: 'Stay low in the boat blind as birds swing wide over open water before locking wings into the crosswind.',
             decoys: [
               ...cluster(348, 368, 12, 16, 11, 'sleeper', 310),
               ...trail([[388, 304], [412, 286], [434, 268], [452, 250]], 16, 11, 'duck', 340),
@@ -1303,23 +1722,23 @@
           {
             id: 'beddy',
             short: 'Island Back-Eddy',
-            kicker: 'Boat Blind · River Current / E–NE Wind',
+            kicker: 'Boat Blind · River Current / Wind in Face',
             title: 'Calm Back-Eddy Lee Setup',
-            windLabel: 'NE → SW',
+            windLabel: 'Quartering / Lee',
             windBlowDeg: 135,
             shootDirDeg: 45,
-            blind: { x: 344, y: 276, rotDeg: 44, label: 'BOAT BLIND', labelSide: 'left' },
+            blind: { x: 344, y: 276, rotDeg: 44, label: 'BOAT BLIND' },
             count: '2–3 doz Ducks (Heavy Sleepers)',
-            hole: '20–32 yds SE/SSE (calm eddy)',
+            hole: '20–32 yds flank (calm eddy)',
             hide: 'Tucked in lee shore out of current',
             motion: '2 Avian-X Kickers + Puller · Mojos OFF',
             killHole: { x: 376, y: 312, rx: 22, ry: 14, rot: -25, label: 'Eddy Pocket (20–32y)' },
-            summary: 'When TVA/Corps is pulling heavy Cumberland River current or an E/NE wind pushes chop downlake, reposition your boat into the calm back-eddy on the downstream lee of a point or island. Ducks naturally seek slack water out of the current.',
+            summary: 'When TVA/Corps is pulling heavy Cumberland River current or wind pushes straight into your bank, tuck into the calm back-eddy on the downstream lee of a point or island. Ducks naturally seek slack water out of the current.',
             bullets: [
               'Anchor your boat on the slack-water lee side of the point/island—use bow AND stern anchors so eddy swirl never swings the boat.',
-              'Pack 12–14 blockers 24–48 yds East/NE right on the current seam so birds don\'t drift overhead on the NE wind.',
+              'Pack 12–14 blockers 24–48 yds out on the current seam so birds don\'t drift overhead.',
               'Set 8–10 resting sleepers + 2 Avian-X Bottoms-Up Kickers inside the slack eddy water where real mallards loaf.',
-              'Place your Puller at 22–30 yds SE and keep Mojos OFF so birds swinging up the lee bank don\'t stare straight into the boat.'
+              'Place your Puller at 22–30 yds and keep Mojos OFF so birds swinging up the lee bank don\'t stare straight into the boat.'
             ],
             sun: 'Watch decoy weight in Old Hickory generation current—use 6–8 oz strap/mushroom weights on the outer seam birds so they stay put when turbines kick on.',
             decoys: [
@@ -1341,28 +1760,26 @@
             short: 'Ducks + Canadas',
             kicker: 'Boat Blind · Resident & Migrator Combo',
             title: 'Canada Goose Flat + Duck J-Hook',
-            windLabel: 'NW → SE',
+            windLabel: 'Wind at Back',
             windBlowDeg: 45,
             shootDirDeg: 25,
-            blind: { x: 350, y: 260, rotDeg: 22, label: 'BOAT BLIND', labelSide: 'left' },
+            blind: { x: 350, y: 260, rotDeg: 22, label: 'BOAT BLIND' },
             count: '12–16 Canadas + 2–3 doz Ducks',
-            hole: '22–35 yds SE (20y species gap)',
+            hole: '22–35 yds out front (20y species gap)',
             hide: 'Grass point / flat shoreline bank',
             motion: 'Puller + 2 Avian-X Kickers · Mojos OFF!',
             killHole: { x: 394, y: 288, rx: 22, ry: 14, rot: 22, label: 'Duck Hole (22–35y)' },
-            summary: 'Old Hickory holds tons of resident and late-season Canada geese. Separate 12–16 Canada floaters upwind on the shallow flat north of the point, leave a clean 20-yd empty water gap, and run your duck J-hook below with Avian-X Kickers & Puller.',
+            summary: 'Old Hickory holds tons of resident and late-season Canada geese. Separate 12–16 Canada floaters upwind on the shallow flat, leave a clean 20-yd empty water gap, and run your duck J-hook below with Avian-X Kickers & Puller.',
             bullets: [
-              'Stage 12–16 Canada goose floaters UPWIND (22–50 yds N/NE) on the shallow flat—keep geese strictly separate from your mallard pocket.',
-              'Hold a clean 18–20 yd empty buffer between the Canadas and your duck kill hole so ducks drop into the pocket while honkers swing the north shoulder.',
-              'Run 24–30 mallards/gadwall in a downwind SE tail + 2 Avian-X Kickers and Puller in the duck hole.',
+              'Stage 12–16 Canada goose floaters UPWIND (22–50 yds) on the shallow flat—keep geese strictly separate from your mallard pocket.',
+              'Hold a clean 18–20 yd empty buffer between the Canadas and your duck kill hole so ducks drop into the pocket while honkers swing the upwind shoulder.',
+              'Run 24–30 mallards/gadwall in a downwind tail + 2 Avian-X Kickers and Puller in the duck hole.',
               'STRICTLY ZERO Mojos when Canadas are working—Old Hickory honkers flare from 250 yds off spinning wings, while Avian-X Kickers never spook them!'
             ],
             sun: 'Big resident Canadas are hyper-educated on Old Hickory—keep boat blind height as low as possible and brush overhead cover seamlessly into the shoreline.',
             decoys: [
-              // Separate UPWIND Canada Goose Floaters (shallow north flat)
               ...cluster(378, 218, 8, 15, 9, 'canada', 510),
               ...cluster(412, 228, 6, 12, 8, 'canada', 525),
-              // Clean 20-yd buffer, then Duck J-Hook below
               ...trail([[424, 274], [438, 302], [448, 330], [452, 354]], 18, 12, 'duck', 540),
               ...cluster(370, 322, 7, 12, 8, 'sleeper', 570),
               pt(384, 278, 'kicker', 10),
@@ -1383,8 +1800,6 @@
         id: 'twra',
         name: 'Old Hickory TWRA Blind',
         sub: 'Fixed Stake Lake Blind · Old Hickory WMA, TN',
-        lat: 36.310,
-        lon: -86.390,
         pxPerYd: 1.5,
         kind: 'twra',
         quickBtns: ['Calm / Unit 1', 'Big-Water Divers', 'Wind in Face'],
@@ -1397,25 +1812,25 @@
           {
             id: 'twra_back',
             short: 'Wind at Back (U)',
-            kicker: 'TWRA Lake Blind · Wind at Back (W / NW)',
+            kicker: 'TWRA Lake Blind · Wind at Back',
             title: 'Classic Two-Wing Horseshoe (U-Spread)',
-            windLabel: 'WNW → ESE',
+            windLabel: 'Wind at Back',
             windBlowDeg: 14,
             shootDirDeg: 10,
-            blind: { x: 312, y: 260, rotDeg: 0, label: 'TWRA BLIND', labelSide: 'left' },
+            blind: { x: 312, y: 260, rotDeg: 0, label: 'TWRA BLIND' },
             count: '4–5 doz Ducks',
-            hole: '22–34 yds East (34y funnel)',
+            hole: '22–34 yds out front (34y funnel)',
             hide: 'Fixed TWRA box blind · Wind at back',
             motion: 'Puller center · 2 Avian-X Kickers · Mojo tip',
             killHole: { x: 356, y: 264, rx: 24, ry: 16, rot: 8, label: 'Center Funnel (22–34y)' },
             summary: 'Textbook Old Hickory TWRA permanent blind setup with wind at your back. Build two clean wings reaching 65–75 yds out into the bay so flocks lock straight upwind down the center funnel into your Puller & Avian-X Kickers.',
             bullets: [
-              'Build two balanced wings from 18 yds out to 70 yds East, keeping a wide 30–34 yd open funnel right down the center shooting lane.',
+              'Build two balanced wings from 18 yds out to 70 yds out front, keeping a wide 30–34 yd open funnel right down the center shooting lane.',
               'Put 2 Avian-X Bottoms-Up Kickers on the inner U-shoulders (20–28 yds) to sell natural feeding splash right in front of the blind.',
-              'Anchor your Puller dead center at 28–38 yds; add 1 Mojo on the far outer south tip to pull open-lake birds (pull it if sunny mallards flare).',
+              'Anchor your Puller dead center at 28–38 yds; add 1 Mojo on the far outer tip to pull open-lake birds (pull it if sunny mallards flare).',
               'Brush boat-hide doors shut tight after parking the boat behind the blind—overhead birds spot shiny aluminum rails immediately.'
             ],
-            sun: 'Facing East looks right toward December sunrise (119.6° ESE) for the first 30 minutes—keep faces down in the brushed shooting ports until birds commit.',
+            sun: 'Check the yellow Sunrise (119.6° ESE) arrow on your blind\'s exact compass facing—keep faces tucked in the shooting ports if facing ESE.',
             decoys: [
               ...trail([[338, 224], [372, 226], [404, 232], [430, 238]], 16, 10, 'duck', 610),
               ...trail([[338, 298], [370, 304], [400, 314], [426, 322]], 16, 11, 'duck', 640),
@@ -1435,25 +1850,25 @@
           {
             id: 'twra_lr',
             short: 'L→R Crosswind',
-            kicker: 'TWRA Lake Blind · North / NNE Crosswind',
+            kicker: 'TWRA Lake Blind · Left-to-Right Crosswind',
             title: 'Asymmetric J — Left-to-Right Crossing',
-            windLabel: 'NNE → SSW',
+            windLabel: 'L → R Crosswind',
             windBlowDeg: 105,
             shootDirDeg: 22,
-            blind: { x: 312, y: 260, rotDeg: 0, label: 'TWRA BLIND', labelSide: 'left' },
+            blind: { x: 312, y: 260, rotDeg: 0, label: 'TWRA BLIND' },
             count: '4 doz Puddlers',
-            hole: '22–34 yds ESE (L→R pocket)',
+            hole: '22–34 yds out front (L→R pocket)',
             hide: 'Left end blocks · Center/Right hot',
-            motion: 'Puller + 2 Avian-X Kickers · Mojo S tail',
+            motion: 'Puller + 2 Avian-X Kickers · Mojo right tail',
             killHole: { x: 356, y: 278, rx: 22, ry: 15, rot: 22, label: 'Kill Pocket (22–34y)' },
-            summary: 'On a crisp North/NNE wind blowing left-to-right across a fixed TWRA blind, stack upwind blockers on the left (North) shoulder and stretch a 75-yd South/SE tail with a Mojo so ducks slide upwind from your right into the pocket.',
+            summary: 'When wind blows left-to-right across a fixed TWRA blind, stack upwind blockers on your left shoulder and stretch a 75-yd right-side tail with a Mojo so ducks slide upwind from your right into the pocket.',
             bullets: [
-              'Pack 12–14 calm sleepers upwind 20–42 yds N/NE (left shoulder) so flocks don\'t short-stop behind your left shooter.',
-              'Run a bright 20-bird J-tail from 38 to 75 yds SE/S with 1–2 Mojos on the far downwind tail.',
-              'Hold a clean 26–32 yd pocket at 22–34 yds ESE anchored by 2 Avian-X Kickers + Puller.',
-              'Right-end and center hunters get clean crossing shots as birds turn North into the wind.'
+              'Pack 12–14 calm sleepers upwind 20–42 yds on the left shoulder so flocks don\'t short-stop behind your left shooter.',
+              'Run a bright 20-bird J-tail from 38 to 75 yds downwind-right with 1–2 Mojos on the far tail.',
+              'Hold a clean 26–32 yd pocket at 22–34 yds anchored by 2 Avian-X Kickers + Puller.',
+              'Right-end and center hunters get clean crossing shots as birds turn into the wind.'
             ],
-            sun: 'Clean view of birds swinging from the SE/South across the bay; keep overhead cane/cedar brush thick on the front blind lip.',
+            sun: 'Keep overhead cane/cedar brush thick on the front blind lip as ducks swing wide on the crosswind.',
             decoys: [
               ...trail([[334, 222], [358, 228], [380, 236]], 12, 9, 'sleeper', 710),
               ...trail([[388, 256], [402, 286], [412, 316], [416, 344]], 18, 12, 'duck', 740),
@@ -1472,25 +1887,25 @@
           {
             id: 'twra_rl',
             short: 'R→L Crosswind',
-            kicker: 'TWRA Lake Blind · South / SSW Crosswind',
+            kicker: 'TWRA Lake Blind · Right-to-Left Crosswind',
             title: 'Reverse-J — Right-to-Left Crossing',
-            windLabel: 'SSW → NNE',
+            windLabel: 'R → L Crosswind',
             windBlowDeg: 290,
             shootDirDeg: -16,
-            blind: { x: 312, y: 260, rotDeg: 0, label: 'TWRA BLIND', labelSide: 'left' },
+            blind: { x: 312, y: 260, rotDeg: 0, label: 'TWRA BLIND' },
             count: '4 doz Puddlers',
-            hole: '22–34 yds ENE (R→L pocket)',
+            hole: '22–34 yds out front (R→L pocket)',
             hide: 'Right end blocks · Center/Left hot',
-            motion: 'Puller + 2 Avian-X Kickers · Mojo NE tail',
+            motion: 'Puller + 2 Avian-X Kickers · Mojo left tail',
             killHole: { x: 356, y: 244, rx: 22, ry: 15, rot: -20, label: 'Kill Pocket (22–34y)' },
-            summary: 'Mirror J-hook for warm-front South/SSW winds on Old Hickory: pack heavy upwind blockers on your right (South) shoulder and stretch a 75-yd visibility tail NE with a Mojo—ideal right-to-left crossing swing for right-handed shooters.',
+            summary: 'Mirror J-hook for right-to-left crosswinds: pack heavy upwind blockers on your right shoulder and stretch a 75-yd visibility tail downwind-left with a Mojo—ideal right-to-left crossing swing for right-handed shooters.',
             bullets: [
-              'Pack 14–16 tight sleepers/mallards 20–45 yds S/SE (right flank) to block short-stopping upwind.',
-              'Stretch an 18-bird visibility tail 40–75 yds NE/ENE with 1 Mojo on the far outer tip.',
-              'Leave a clean 28-yd pocket at 22–34 yds ENE with 2 Avian-X Kickers + Puller creating natural ripples.',
-              'Left-end and center shooters call the shot as birds swing into the SSW wind.'
+              'Pack 14–16 tight sleepers/mallards 20–45 yds on your right flank to block short-stopping upwind.',
+              'Stretch an 18-bird visibility tail 40–75 yds downwind-left with 1 Mojo on the far outer tip.',
+              'Leave a clean 28-yd pocket at 22–34 yds with 2 Avian-X Kickers + Puller creating natural ripples.',
+              'Left-end and center shooters call the shot as birds swing into the wind.'
             ],
-            sun: 'Facing ENE puts December sunrise cleanly off your right shoulder—best bright-morning visibility from an East-facing TWRA blind.',
+            sun: 'Ideal crossing angle for clean wing shots; keep dog ramp & blind doors tucked tight.',
             decoys: [
               ...cluster(340, 304, 14, 15, 11, 'sleeper', 810),
               ...trail([[382, 286], [404, 266], [424, 246], [442, 224]], 18, 11, 'duck', 840),
@@ -1509,25 +1924,25 @@
           {
             id: 'twra_face',
             short: 'Wind in Face',
-            kicker: 'TWRA Lake Blind · Easterly Wind into Blind',
-            title: 'Blocker Wall + South-Flank Crossing',
-            windLabel: 'ENE → WSW',
+            kicker: 'TWRA Lake Blind · Wind Blowing into Blind',
+            title: 'Blocker Wall + Flank Crossing Hole',
+            windLabel: 'Wind in Face',
             windBlowDeg: 160,
             shootDirDeg: 38,
-            blind: { x: 312, y: 260, rotDeg: 0, label: 'TWRA BLIND', labelSide: 'left' },
+            blind: { x: 312, y: 260, rotDeg: 0, label: 'TWRA BLIND' },
             count: '3–4 doz Ducks',
-            hole: '24–36 yds SE (flank crossing)',
+            hole: '24–36 yds flank (crossing)',
             hide: 'Brush BACK roof flush · Mojos OFF',
             motion: 'Puller + 2 Avian-X Kickers · NO Mojos',
-            killHole: { x: 350, y: 294, rx: 22, ry: 14, rot: -20, label: 'S-Flank (24–36y)' },
-            summary: 'Since a TWRA permanent blind cannot move, an East wind blowing straight into your face requires blocking the straight-in lane 28–55 yds out front and sliding birds into a clean South-Flank crossing hole.',
+            killHole: { x: 350, y: 294, rx: 22, ry: 14, rot: -20, label: 'Flank Hole (24–36y)' },
+            summary: 'Since a TWRA permanent blind cannot move, wind blowing straight into your face requires blocking the straight-in lane 28–55 yds out front and sliding birds into a clean flank crossing hole.',
             bullets: [
-              'Pack 18–22 tight blocker decoys 28–55 yds directly East/NE so birds cannot cup straight into the blind roof.',
-              'Build a 12-bird outer guide wing 45–75 yds SE to frame a 24–36 yd crossing pocket on your right flank.',
-              'Put your Puller + 2 Avian-X Kickers in the SE crossing throat—keep Mojos 100% OFF so ducks never lock eyes on the blind face.',
-              'On an East wind, flocks swing behind the blind over the wooded bank—keep overhead roof brush tight and stay motionless.'
+              'Pack 18–22 tight blocker decoys 28–55 yds straight out front so birds cannot cup straight into the blind roof.',
+              'Build a 12-bird outer guide wing 45–75 yds off your flank to frame a 24–36 yd crossing pocket.',
+              'Put your Puller + 2 Avian-X Kickers in the crossing throat—keep Mojos 100% OFF so ducks never lock eyes on the blind face.',
+              'Flocks will swing behind the blind—keep overhead roof brush tight and stay motionless.'
             ],
-            sun: 'Overcast/rainy easterly fronts are prime duck days on Old Hickory—keep dark waterproof rain shells on and zero bare faces peering out the back.',
+            sun: 'Overcast/rainy wind-in-face fronts are prime duck days on Old Hickory—keep dark shells on and zero bare faces peering out the back.',
             decoys: [
               ...cluster(382, 250, 18, 22, 13, 'duck', 910),
               ...trail([[336, 226], [362, 230]], 6, 8, 'sleeper', 940),
@@ -1547,13 +1962,13 @@
             short: 'Unit 1 Crop',
             kicker: 'TWRA Blind · Unit I Flooded Corn / Milo Sub-Impoundment',
             title: 'Unit 1 Flooded Crop Pocket (NO Mojos)',
-            windLabel: 'NW / Calm Pocket',
+            windLabel: 'Calm / Crop Hole',
             windBlowDeg: 45,
             shootDirDeg: 15,
             isCrop: true,
-            blind: { x: 312, y: 260, rotDeg: 0, label: 'UNIT 1 BLIND', labelSide: 'left' },
+            blind: { x: 312, y: 260, rotDeg: 0, label: 'UNIT 1 BLIND' },
             count: '18–28 Mallards / Gadwall',
-            hole: '18–32 yds East (cleared crop hole)',
+            hole: '18–32 yds out front (crop hole)',
             hide: 'Brush blind with local corn / milo',
             motion: '2 Avian-X Kickers + Puller (NO Mojos!)',
             killHole: { x: 358, y: 264, rx: 22, ry: 16, rot: 10, label: 'Crop Hole (18–32y)' },
@@ -1583,32 +1998,29 @@
             short: 'Unit 2 Divers',
             kicker: 'TWRA Blind · Unit II Big Water (Hwy 109 to Dam)',
             title: 'Big-Water Diver Long-Lines + Puddler Pod',
-            windLabel: 'WNW → ESE (12–20 mph)',
+            windLabel: '12–20 mph Blow',
             windBlowDeg: 24,
             shootDirDeg: 14,
-            blind: { x: 312, y: 260, rotDeg: 0, label: 'UNIT 2 BLIND', labelSide: 'left' },
+            blind: { x: 312, y: 260, rotDeg: 0, label: 'UNIT 2 BLIND' },
             count: '24–36 Divers + 12 Mallards',
-            hole: '24–38 yds East (open funnel)',
+            hole: '24–38 yds out front (open funnel)',
             hide: 'Big-water stake blind · High-vis drakes',
             motion: '2 Long-Lines + 2 Avian-X Kickers + Puller',
             killHole: { x: 362, y: 268, rx: 24, ry: 16, rot: 12, label: 'Funnel Mouth (24–38y)' },
             summary: 'When late-season cold fronts push bluebills, canvasbacks, redheads, and ringnecks onto Old Hickory Unit II big water, run two deep-water diver long-lines straight out off your TWRA blind with a shallow puddler + Kicker pod tucked close.',
             bullets: [
-              'Stretch two 12-bird diver long-lines (canvasbacks/bluebills/ringnecks) from 32 yds out to 105–115 yds East/SE into the open main bay.',
+              'Stretch two 12-bird diver long-lines (canvasbacks/bluebills/ringnecks) from 32 yds out to 105–115 yds into the open main bay.',
               'Leave a 28-yd clean landing lane at 24–38 yds between the two long-line heads so streaking divers buzz right across the blind.',
-              'Tuck 10–12 shallow mallards + 2 Avian-X Kickers in the calm inside pocket (16–28 yds N/NE) for passing puddlers.',
+              'Tuck 10–12 shallow mallards + 2 Avian-X Kickers in the calm inside pocket (16–28 yds) for passing puddlers.',
               'Anchor your Puller at 28 yds in the funnel mouth; heavy 3–5 lb end anchors keep long-lines straight in big Unit II wind chop.'
             ],
             sun: 'Divers come in hot at wave height—keep guns loaded with #2/#3 steel and watch down the outer long-line tail for incoming low flocks.',
             decoys: [
-              // Shallow puddler + Kicker confidence group
               ...cluster(336, 224, 9, 13, 8, 'duck', 1110),
               pt(344, 244, 'kicker', 10),
               pt(362, 248, 'kicker', -12),
               pt(356, 268, 'motion', 0),
-              // Diver Long-Line #1 (North big-water line)
               ...longLine([[392, 244], [434, 250], [478, 258]], 12, 1, 1140),
-              // Diver Long-Line #2 (South big-water funnel line)
               ...longLine([[376, 298], [418, 318], [468, 344]], 12, 2, 1180)
             ],
             flights: [
@@ -1623,15 +2035,25 @@
     const TYPE_CODE = { duck: 'd', diver: 'v', sleeper: 's', motion: 'm', kicker: 'k', spinner: 'p', canada: 'g' };
     const CODE_TYPE = { d: 'duck', v: 'diver', s: 'sleeper', m: 'motion', k: 'kicker', p: 'spinner', g: 'canada' };
 
+    function loadSavedActiveSpot() {
+      try {
+        const s = JSON.parse(localStorage.getItem('oldhickory_active_spot') || 'null');
+        if (s && typeof s.lat === 'number' && typeof s.lon === 'number') return s;
+      } catch {}
+      return { name: "Barton's Creek (Unit I)", lat: 36.3049, lon: -86.3627, facingDeg: 90 };
+    }
+
     const state = {
       modeId: 'boat',
       tab: 'spreads',
       scenarioByMode: { boat: 'bpoint', twra: 'twra_back' },
       viewMode: 'spot',
+      satMode: true,
+      spot: loadSavedActiveSpot(),
       night: false,
       editMode: false,
       brush: 'move',
-      customDecoys: {}, // `${modeId}:${scenarioId}` -> array
+      customDecoys: {},
       draggingIdx: -1,
       compassDeg: null,
       compassActive: false,
@@ -1657,6 +2079,11 @@
       toastTimer = setTimeout(() => t.classList.remove('show'), 2400);
     }
 
+    function degToCompass(deg) {
+      const dirs = ['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'];
+      return dirs[Math.round((((deg % 360) + 360) % 360) / 22.5) % 16];
+    }
+
     function getMode(mid = state.modeId) { return MODES[mid] || MODES.boat; }
     function getScId() { return state.scenarioByMode[state.modeId] || getMode().scenarios[0].id; }
     function getSc(sid = getScId(), mid = state.modeId) {
@@ -1676,21 +2103,55 @@
       return state.customDecoys[k];
     }
 
-    // Dynamic ViewBox centered cleanly around the active blind/boat
+    // Active rotation delta in SVG degrees (baseline presets face East = 90° compass)
+    function getRotDelta() {
+      return state.satMode ? (((state.spot.facingDeg - 90) % 360 + 360) % 360) : 0;
+    }
+
+    // Active blind center in SVG coordinates (centered at 380,260 in Sat mode so 360° rotation never clips!)
+    function getBlindCenter(sc) {
+      if (state.satMode) return { x: 380, y: 260 };
+      return { x: sc.blind.x, y: sc.blind.y };
+    }
+
+    // Dynamic ViewBox centered on the blind + shifted forward along facing direction
     function getViewBox(sc, viewMode) {
       if (viewMode === 'full') return { x: 0, y: 0, w: 760, h: 520 };
-      const b = sc.blind;
-      if (viewMode === 'spread') {
-        const w = 245, h = 200;
-        const x = Math.max(0, Math.min(760 - w, Math.round(b.x - 52)));
-        const y = Math.max(0, Math.min(520 - h, Math.round(b.y - 98)));
-        return { x, y, w, h };
+      const b = getBlindCenter(sc);
+      const w = viewMode === 'spread' ? 245 : 360;
+      const h = viewMode === 'spread' ? 200 : 295;
+      if (state.satMode) {
+        const fwd = viewMode === 'spread' ? 52 : 68;
+        const rad = ((state.spot.facingDeg - 90) * Math.PI) / 180;
+        const cx = b.x + Math.cos(rad) * fwd;
+        const cy = b.y + Math.sin(rad) * fwd;
+        return {
+          x: Math.round(cx - w / 2),
+          y: Math.round(cy - h / 2),
+          w, h
+        };
       }
-      // Default 'spot' view: generous room for 80–110 yd tails & diver long-lines
-      const w = 360, h = 295;
-      const x = Math.max(0, Math.min(760 - w, Math.round(b.x - 96)));
-      const y = Math.max(0, Math.min(520 - h, Math.round(b.y - 144)));
-      return { x, y, w, h };
+      const dx = viewMode === 'spread' ? 52 : 96;
+      const dy = viewMode === 'spread' ? 98 : 144;
+      return {
+        x: Math.max(0, Math.min(760 - w, Math.round(b.x - dx))),
+        y: Math.max(0, Math.min(520 - h, Math.round(b.y - dy))),
+        w, h
+      };
+    }
+
+    function updateSpotBar() {
+      const f = ((Math.round(state.spot.facingDeg) % 360) + 360) % 360;
+      const card = degToCompass(f);
+      document.getElementById('spot-bar-name').textContent = `📍 ${state.spot.name || 'Custom OHL Spot'}`;
+      document.getElementById('spot-bar-coords').textContent = `${state.spot.lat.toFixed(4)}, ${state.spot.lon.toFixed(4)} · Facing ${card} (${f}°)`;
+      document.getElementById('btn-sat-toggle').classList.toggle('active', state.satMode);
+      document.getElementById('btn-sat-toggle').textContent = state.satMode ? 'Sat' : 'Map';
+      document.getElementById('rotate-bar').style.display = state.satMode ? 'flex' : 'none';
+      document.getElementById('rot-readout').textContent = `Spread Facing: ${card} (${f}°)`;
+      document.getElementById('wx-kicker').textContent = `${state.spot.name || 'Old Hickory Lake'} Live Weather`;
+      document.getElementById('wind-facing-hint').innerHTML = `Your spot faces <strong>${card} (${f}°)</strong>. Tap a wind direction or point phone into the wind and tap <strong>Use Compass</strong>.`;
+      try { localStorage.setItem('oldhickory_active_spot', JSON.stringify(state.spot)); } catch {}
     }
 
     function loadFromHash() {
@@ -1702,6 +2163,19 @@
       const sid = params.get('s');
       if (sid && getMode().scenarios.some(s => s.id === sid)) {
         state.scenarioByMode[state.modeId] = sid;
+      }
+      const lat = parseFloat(params.get('lat'));
+      const lon = parseFloat(params.get('lon'));
+      const f = parseFloat(params.get('f'));
+      const nm = params.get('n');
+      if (!Number.isNaN(lat) && !Number.isNaN(lon)) {
+        state.spot = {
+          lat, lon,
+          facingDeg: !Number.isNaN(f) ? f : 90,
+          name: nm || 'Shared OHL Spot'
+        };
+        state.satMode = true;
+        document.getElementById('shared-banner').classList.add('show');
       }
       const c = params.get('c');
       if (c) {
@@ -1730,14 +2204,27 @@
       const p = svgEl.createSVGPoint();
       p.x = clientX; p.y = clientY;
       const ctm = svgEl.getScreenCTM();
-      if (!ctm) return { x: getSc().blind.x, y: getSc().blind.y };
+      if (!ctm) return getBlindCenter(getSc());
       const res = p.matrixTransform(ctm.inverse());
       return { x: res.x, y: res.y };
     }
 
-    function yardsFromBlind(x, y) {
-      const b = getSc().blind;
-      return Math.round(Math.hypot(x - b.x, y - b.y) / getMode().pxPerYd);
+    // Convert display SVG coords <-> unrotated preset coordinates around blind
+    function toDisplayPt(x, y, sc) {
+      const bc = getBlindCenter(sc);
+      const lx = x - sc.blind.x + bc.x;
+      const ly = y - sc.blind.y + bc.y;
+      return rotPt(lx, ly, bc.x, bc.y, getRotDelta());
+    }
+    function fromDisplayPt(dx, dy, sc) {
+      const bc = getBlindCenter(sc);
+      const unrot = rotPt(dx, dy, bc.x, bc.y, -getRotDelta());
+      return { x: unrot.x - bc.x + sc.blind.x, y: unrot.y - bc.y + sc.blind.y };
+    }
+
+    function yardsFromBlind(dispX, dispY) {
+      const bc = getBlindCenter(getSc());
+      return Math.round(Math.hypot(dispX - bc.x, dispY - bc.y) / getMode().pxPerYd);
     }
 
     function renderLegend() {
@@ -1761,15 +2248,14 @@
       const m = getMode();
       document.getElementById('top-title').textContent = m.name;
       document.getElementById('top-sub').textContent = m.sub;
-      document.getElementById('terrain-boat').style.display = mid === 'boat' ? 'inline' : 'none';
-      document.getElementById('terrain-twra').style.display = mid === 'twra' ? 'inline' : 'none';
       document.getElementById('wind-mode-label').textContent = `Wind Matcher · ${m.name}`;
       document.getElementById('btn-quick-1').textContent = m.quickBtns[0];
       document.getElementById('btn-quick-2').textContent = m.quickBtns[1];
       document.getElementById('btn-quick-3').textContent = m.quickBtns[2];
+      updateSpotBar();
       renderLegend();
       renderSpreads();
-      applyWindMatch(315, 12, null);
+      applyWindMatch((state.spot.facingDeg + 180) % 360, 12, null);
       populateLogSpreadSelect();
     }
 
@@ -1791,20 +2277,62 @@
       });
     }
 
+    function renderSatTiles(layer, vb, bc, PX_PER_YD) {
+      layer.innerHTML = '';
+      if (!state.satMode) return;
+      // Dark water fallback backdrop behind tiles while loading / offline
+      layer.appendChild(el('rect', { x: vb.x - 40, y: vb.y - 40, width: vb.w + 80, height: vb.h + 80, fill: '#122431' }));
+      const z = state.viewMode === 'full' ? 17 : 18;
+      const { tx, ty } = latLonToTile(state.spot.lat, state.spot.lon, z);
+      const tileSvg = tileYards(state.spot.lat, z) * PX_PER_YD;
+      const minX = Math.floor(tx + (vb.x - bc.x) / tileSvg);
+      const maxX = Math.floor(tx + (vb.x + vb.w - bc.x) / tileSvg);
+      const minY = Math.floor(ty + (vb.y - bc.y) / tileSvg);
+      const maxY = Math.floor(ty + (vb.y + vb.h - bc.y) / tileSvg);
+
+      for (let ix = minX; ix <= maxX; ix++) {
+        for (let iy = minY; iy <= maxY; iy++) {
+          const x = bc.x + (ix - tx) * tileSvg;
+          const y = bc.y + (iy - ty) * tileSvg;
+          const url = `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${iy}/${ix}`;
+          const img = el('image', {
+            x: x.toFixed(2),
+            y: y.toFixed(2),
+            width: (tileSvg + 0.6).toFixed(2),
+            height: (tileSvg + 0.6).toFixed(2),
+            preserveAspectRatio: 'none'
+          });
+          img.setAttribute('href', url);
+          img.setAttributeNS('http://www.w3.org/1999/xlink', 'href', url);
+          layer.appendChild(img);
+        }
+      }
+      // Subtle contrast scrim so decoys, yardage rings, and flight arrows stay ultra-legible over bright shoreline
+      layer.appendChild(el('rect', {
+        x: vb.x - 40, y: vb.y - 40, width: vb.w + 80, height: vb.h + 80,
+        fill: '#07131c', 'fill-opacity': '0.24'
+      }));
+    }
+
     function drawMap() {
       const modeCfg = getMode();
       const sc = getSc();
       const decoys = getActiveDecoys();
       const vb = getViewBox(sc, state.viewMode);
+      const bc = getBlindCenter(sc);
+      const rotDelta = getRotDelta();
       svgEl.setAttribute('viewBox', `${vb.x} ${vb.y} ${vb.w} ${vb.h}`);
       svgEl.classList.toggle('editing', state.editMode);
       const sr = vb.w / 760;
       const PX_PER_YD = modeCfg.pxPerYd;
-      const BLIND = sc.blind;
 
-      // Toggle Unit 1 Flooded Crop terrain overlay
+      // Toggle procedural terrain vs real satellite tiles
+      document.getElementById('terrain-boat').style.display = (!state.satMode && state.modeId === 'boat') ? 'inline' : 'none';
+      document.getElementById('terrain-twra').style.display = (!state.satMode && state.modeId === 'twra') ? 'inline' : 'none';
       const cropEl = document.getElementById('terrain-twra-crop');
-      if (cropEl) cropEl.style.display = (state.modeId === 'twra' && sc.isCrop) ? 'inline' : 'none';
+      if (cropEl) cropEl.style.display = (!state.satMode && state.modeId === 'twra' && sc.isCrop) ? 'inline' : 'none';
+
+      renderSatTiles(document.getElementById('layer-sat-tiles'), vb, bc, PX_PER_YD);
 
       const ids = ['layer-ranges','layer-kill-oval','layer-wind','layer-flights','layer-decoys','layer-blind','layer-top-labels','layer-hud'];
       const G = {};
@@ -1812,76 +2340,79 @@
 
       // Yardage Rings & Shooting Cone
       if (state.layers.ranges) {
-        const bx = BLIND.x, by = BLIND.y;
-        const fr = (sc.shootDirDeg * Math.PI) / 180;
+        const bx = bc.x, by = bc.y;
+        const fr = ((sc.shootDirDeg + rotDelta) * Math.PI) / 180;
         const ha = (48 * Math.PI) / 180;
         const mr = 40 * PX_PER_YD;
         G['layer-ranges'].appendChild(el('path', {
           d: `M ${bx} ${by} L ${bx + Math.cos(fr - ha) * mr} ${by + Math.sin(fr - ha) * mr} A ${mr} ${mr} 0 0 1 ${bx + Math.cos(fr + ha) * mr} ${by + Math.sin(fr + ha) * mr} Z`,
-          fill: '#f97316', 'fill-opacity': '0.11',
-          stroke: '#fb923c', 'stroke-opacity': '0.42',
-          'stroke-width': 1.15 * sr, 'stroke-dasharray': `${4 * sr} ${3 * sr}`
+          fill: '#f97316', 'fill-opacity': '0.14',
+          stroke: '#fb923c', 'stroke-opacity': '0.52',
+          'stroke-width': 1.2 * sr, 'stroke-dasharray': `${4 * sr} ${3 * sr}`
         }));
         const rings = state.viewMode === 'spread' ? [20, 30, 40, 60] : [20, 30, 40, 60, 80];
         rings.forEach(yds => {
           const r = yds * PX_PER_YD;
           G['layer-ranges'].appendChild(el('circle', {
             cx: bx, cy: by, r, fill: 'none',
-            stroke: yds <= 40 ? '#e2e8f0' : '#94a3b8',
-            'stroke-opacity': (yds === 30 || yds === 40) ? '0.48' : '0.26',
-            'stroke-width': (yds === 40 ? 1.3 : 1) * sr,
+            stroke: yds <= 40 ? '#f8fafc' : '#cbd5e1',
+            'stroke-opacity': (yds === 30 || yds === 40) ? '0.56' : '0.32',
+            'stroke-width': (yds === 40 ? 1.35 : 1) * sr,
             'stroke-dasharray': `${4 * sr} ${4 * sr}`
           }));
-          const angMap = { 20: -125, 30: -132, 40: -138, 60: 112, 80: 106 };
-          const ar = (angMap[yds] * Math.PI) / 180;
+          const baseAng = { 20: -125, 30: -132, 40: -138, 60: 112, 80: 106 }[yds];
+          const ar = ((baseAng + rotDelta) * Math.PI) / 180;
           const lx = bx + Math.cos(ar) * r;
           const ly = by + Math.sin(ar) * r;
           if (lx > vb.x + 14 * sr && lx < vb.x + vb.w - 14 * sr && ly > vb.y + 14 * sr && ly < vb.y + vb.h - 14 * sr) {
             G['layer-top-labels'].appendChild(el('text', {
               x: lx, y: ly,
               'text-anchor': 'middle', 'dominant-baseline': 'middle',
-              fill: '#e2e8f0', 'font-size': 12 * sr, 'font-weight': '700',
-              'paint-order': 'stroke', stroke: '#0f172a', 'stroke-width': 3 * sr
+              fill: '#f8fafc', 'font-size': 12 * sr, 'font-weight': '700',
+              'paint-order': 'stroke', stroke: '#0f172a', 'stroke-width': 3.2 * sr
             }, `${yds}y`));
           }
         });
       }
 
-      // Kill Hole Oval + Top Label
+      // Kill Hole Oval + Upright Label
       const kh = sc.killHole;
+      const khDisp = toDisplayPt(kh.x, kh.y, sc);
       G['layer-kill-oval'].appendChild(el('ellipse', {
-        cx: kh.x, cy: kh.y, rx: kh.rx, ry: kh.ry,
-        transform: `rotate(${kh.rot} ${kh.x} ${kh.y})`,
-        fill: '#4ade80', 'fill-opacity': '0.18',
-        stroke: '#4ade80', 'stroke-width': 1.8 * sr,
+        cx: khDisp.x, cy: khDisp.y, rx: kh.rx, ry: kh.ry,
+        transform: `rotate(${kh.rot + rotDelta} ${khDisp.x} ${khDisp.y})`,
+        fill: '#4ade80', 'fill-opacity': '0.20',
+        stroke: '#4ade80', 'stroke-width': 1.9 * sr,
         'stroke-dasharray': `${5 * sr} ${3.5 * sr}`
       }));
-      const lblY = kh.y >= BLIND.y ? (kh.y + kh.ry + 12 * sr) : (kh.y - kh.ry - 5 * sr);
+      const lblY = khDisp.y >= bc.y ? (khDisp.y + Math.max(kh.rx, kh.ry) * 0.85 + 11 * sr) : (khDisp.y - Math.max(kh.rx, kh.ry) * 0.85 - 5 * sr);
       G['layer-top-labels'].appendChild(el('text', {
-        x: kh.x, y: lblY, 'text-anchor': 'middle',
+        x: khDisp.x, y: lblY, 'text-anchor': 'middle',
         fill: '#bbf7d0', 'font-size': 12.5 * sr, 'font-weight': '700',
         'paint-order': 'stroke', stroke: '#052e16', 'stroke-width': 3.5 * sr
       }, kh.label));
 
-      // Terrain labels (filtered cleanly inside viewBox so none ever clip!)
-      modeCfg.terrainLabels.forEach(lb => {
-        if (!lb.views.includes(state.viewMode)) return;
-        if (lb.onlySc) {
-          if (lb.onlySc.startsWith('!') && sc.id === lb.onlySc.slice(1)) return;
-          if (!lb.onlySc.startsWith('!') && sc.id !== lb.onlySc) return;
-        }
-        if (lb.x < vb.x + 36 * sr || lb.x > vb.x + vb.w - 36 * sr || lb.y < vb.y + 18 * sr || lb.y > vb.y + vb.h - 24 * sr) return;
-        G['layer-top-labels'].appendChild(el('text', {
-          x: lb.x, y: lb.y, 'text-anchor': 'middle', fill: '#e0f2fe', 'fill-opacity': '0.78',
-          'font-size': 11.5 * sr, 'font-weight': '600',
-          'paint-order': 'stroke', stroke: '#0b141a', 'stroke-width': 3 * sr
-        }, lb.text));
-      });
+      // Procedural terrain labels (only shown in Diagram mode)
+      if (!state.satMode) {
+        modeCfg.terrainLabels.forEach(lb => {
+          if (!lb.views.includes(state.viewMode)) return;
+          if (lb.onlySc) {
+            if (lb.onlySc.startsWith('!') && sc.id === lb.onlySc.slice(1)) return;
+            if (!lb.onlySc.startsWith('!') && sc.id !== lb.onlySc) return;
+          }
+          if (lb.x < vb.x + 36 * sr || lb.x > vb.x + vb.w - 36 * sr || lb.y < vb.y + 18 * sr || lb.y > vb.y + vb.h - 24 * sr) return;
+          G['layer-top-labels'].appendChild(el('text', {
+            x: lb.x, y: lb.y, 'text-anchor': 'middle', fill: '#e0f2fe', 'fill-opacity': '0.78',
+            'font-size': 11.5 * sr, 'font-weight': '600',
+            'paint-order': 'stroke', stroke: '#0b141a', 'stroke-width': 3 * sr
+          }, lb.text));
+        });
+      }
 
-      // Wind & Sunrise
+      // Wind (rotates with spread) & Sunrise (ALWAYS true 119.6° ESE compass!)
       if (state.layers.wind) {
         if (sc.id !== 'bcove' && sc.id !== 'twra_unit1') {
-          const rad = (sc.windBlowDeg * Math.PI) / 180;
+          const rad = ((sc.windBlowDeg + rotDelta) * Math.PI) / 180;
           const dx = Math.cos(rad), dy = Math.sin(rad), px = -dy, py = dx;
           const cx = vb.x + vb.w * 0.5, cy = vb.y + vb.h * 0.5, span = vb.w * 0.16;
           [-1, 0, 1].forEach(off => {
@@ -1889,7 +2420,7 @@
             const oy = cy + py * off * (vb.h * 0.30) - dy * (vb.w * 0.30);
             G['layer-wind'].appendChild(el('line', {
               x1: ox, y1: oy, x2: ox + dx * span, y2: oy + dy * span,
-              stroke: '#38bdf8', 'stroke-width': 2.3 * sr, 'stroke-opacity': '0.86',
+              stroke: '#38bdf8', 'stroke-width': 2.3 * sr, 'stroke-opacity': '0.88',
               'stroke-dasharray': `${8 * sr} ${6 * sr}`, 'marker-end': 'url(#arr-wnd)',
               class: 'wind-flow'
             }));
@@ -1912,79 +2443,93 @@
         }, 'Sunrise (ESE)'));
       }
 
-      // Flight Paths
+      // Flight Paths (shifted + rotated to blind facing)
       if (state.layers.flights) {
-        sc.flights.forEach(d => {
+        sc.flights.forEach(dStr => {
+          // First translate flight path from preset blind to bc, then rotate by rotDelta
+          const tokens = dStr.match(/[A-Za-z]|-?\d*\.?\d+/g);
+          let trans = '';
+          if (tokens) {
+            const out = [];
+            let i = 0;
+            while (i < tokens.length) {
+              const cmd = tokens[i++];
+              out.push(cmd);
+              while (i < tokens.length && !/^[A-Za-z]$/.test(tokens[i])) {
+                const p = toDisplayPt(Number(tokens[i++]), Number(tokens[i++]), sc);
+                out.push(p.x.toFixed(1), p.y.toFixed(1));
+              }
+            }
+            trans = out.join(' ');
+          }
           G['layer-flights'].appendChild(el('path', {
-            d, fill: 'none', stroke: '#f59e0b', 'stroke-width': 2.5 * sr,
-            'stroke-opacity': '0.92', 'stroke-dasharray': `${8 * sr} ${5 * sr}`,
+            d: trans, fill: 'none', stroke: '#f59e0b', 'stroke-width': 2.5 * sr,
+            'stroke-opacity': '0.94', 'stroke-dasharray': `${8 * sr} ${5 * sr}`,
             'marker-end': 'url(#arr-flt)', class: 'flight-flow'
           }));
         });
       }
 
-      // Dynamic Diver Long-Line Mainline Cords (grouped by d.lineGroup)
+      // Compute display positions for all decoys
+      const dispDecoys = decoys.map(d => ({ ...d, dp: toDisplayPt(d.x, d.y, sc) }));
+
+      // Dynamic Diver Long-Line Mainline Cords
       const groups = {};
-      decoys.forEach(d => {
+      dispDecoys.forEach(d => {
         if (d.type === 'diver' && d.lineGroup) {
           if (!groups[d.lineGroup]) groups[d.lineGroup] = [];
-          groups[d.lineGroup].push(d);
+          groups[d.lineGroup].push(d.dp);
         }
       });
       Object.values(groups).forEach(arr => {
         if (arr.length >= 2) {
           const pts = arr.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
           G['layer-decoys'].appendChild(el('polyline', {
-            points: pts, fill: 'none', stroke: '#7dd3fc', 'stroke-width': 1.45 * sr,
-            'stroke-opacity': '0.68', 'stroke-dasharray': `${3.5 * sr} ${2.5 * sr}`
+            points: pts, fill: 'none', stroke: '#7dd3fc', 'stroke-width': 1.5 * sr,
+            'stroke-opacity': '0.78', 'stroke-dasharray': `${3.5 * sr} ${2.5 * sr}`
           }));
         }
       });
 
       // Dynamic Puller / Jerk Rig Line back to Boat or TWRA Blind
-      const motions = decoys.filter(d => d.type === 'motion');
+      const motions = dispDecoys.filter(d => d.type === 'motion');
       if (motions.length) {
-        const pts = [[BLIND.x, BLIND.y], ...motions.map(m => [m.x, m.y])].map(p => p.join(',')).join(' ');
+        const pts = [[bc.x, bc.y], ...motions.map(m => [m.dp.x, m.dp.y])].map(p => p.join(',')).join(' ');
         G['layer-decoys'].appendChild(el('polyline', {
-          points: pts, fill: 'none', stroke: '#22d3ee', 'stroke-width': 1.3 * sr,
-          'stroke-opacity': '0.86', 'stroke-dasharray': `${3 * sr} ${3 * sr}`
+          points: pts, fill: 'none', stroke: '#22d3ee', 'stroke-width': 1.35 * sr,
+          'stroke-opacity': '0.90', 'stroke-dasharray': `${3 * sr} ${3 * sr}`
         }));
       }
 
       // Decoys
-      const faceWind = sc.windBlowDeg + 180;
+      const faceWind = sc.windBlowDeg + rotDelta + 180;
       const ds = state.viewMode === 'spread' ? 0.78 : state.viewMode === 'spot' ? 0.90 : 1.05;
-      decoys.forEach((d, idx) => {
+      dispDecoys.forEach((d, idx) => {
         const g = el('g', {
           class: 'decoy-node',
           'data-idx': idx,
-          transform: `translate(${d.x.toFixed(1)},${d.y.toFixed(1)}) rotate(${(faceWind + (d.jitter || 0)).toFixed(1)}) scale(${ds})`
+          transform: `translate(${d.dp.x.toFixed(1)},${d.dp.y.toFixed(1)}) rotate(${(faceWind + (d.jitter || 0)).toFixed(1)}) scale(${ds})`
         });
         g.appendChild(el('circle', { cx: 0, cy: 0, r: 9.5, fill: 'transparent' }));
         if (d.type === 'motion') {
-          // Puller / Jerk Rig (cyan ripple + line back to blind)
           g.appendChild(el('circle', { cx: 0, cy: 0, r: 5, fill: 'none', stroke: '#22d3ee', 'stroke-width': 1.3, class: 'motion-ripple' }));
           g.appendChild(el('circle', { cx: 0, cy: 0, r: 5, fill: 'none', stroke: '#22d3ee', 'stroke-width': 1, class: 'motion-ripple-2' }));
           g.appendChild(el('ellipse', { cx: 0, cy: 0, rx: 4.2, ry: 2.5, fill: '#ecfeff', stroke: '#0891b2', 'stroke-width': 1.1 }));
           g.appendChild(el('circle', { cx: 4.2, cy: 0, r: 1.6, fill: '#0e7490' }));
         } else if (d.type === 'kicker') {
-          // Avian-X Bottoms-Up Kicker (lime splash ripple + orange butt-up, NO cord)
           g.appendChild(el('circle', { cx: 0, cy: 0, r: 5, fill: 'none', stroke: '#a3e635', 'stroke-width': 1.35, class: 'motion-ripple' }));
           g.appendChild(el('circle', { cx: 0, cy: 0, r: 5, fill: 'none', stroke: '#a3e635', 'stroke-width': 1, class: 'motion-ripple-2' }));
           g.appendChild(el('circle', { cx: 0, cy: 0, r: 3.6, fill: '#f97316', stroke: '#ecfccb', 'stroke-width': 1.2 }));
           g.appendChild(el('circle', { cx: 0, cy: 0, r: 1.5, fill: '#ffffff' }));
         } else if (d.type === 'spinner') {
-          // Mojo (Spinning-Wing Decoy)
           g.appendChild(el('line', { x1: 0, y1: -6.2, x2: 0, y2: 6.2, stroke: '#f8fafc', 'stroke-width': 2.0, 'stroke-linecap': 'round' }));
           g.appendChild(el('ellipse', { cx: 0, cy: 0, rx: 3.9, ry: 2.2, fill: '#facc15', stroke: '#854d0e', 'stroke-width': 1 }));
           g.appendChild(el('circle', { cx: 3.9, cy: 0, r: 1.5, fill: '#15803d' }));
         } else if (d.type === 'diver') {
-          // High-Contrast Black & White Diver (Bluebill / Canvasback / Ringneck)
           g.appendChild(el('ellipse', { cx: -0.6, cy: 0, rx: 4.1, ry: 2.4, fill: '#f8fafc', stroke: '#0f172a', 'stroke-width': 1.15 }));
           g.appendChild(el('rect', { x: -4.4, y: -1.8, width: 2.1, height: 3.6, rx: 0.9, fill: '#0f172a' }));
           g.appendChild(el('circle', { cx: 3.7, cy: 0, r: 1.65, fill: '#0f172a', stroke: '#38bdf8', 'stroke-width': 0.55 }));
         } else if (d.type === 'canada') {
-          // Canada Goose Floater (brown body + black neck/head + white cheek)
           g.appendChild(el('ellipse', { cx: -0.6, cy: 0, rx: 5.8, ry: 3.2, fill: '#78716c', stroke: '#1c1917', 'stroke-width': 1.1 }));
           g.appendChild(el('circle', { cx: 5.6, cy: 0, r: 1.9, fill: '#0f172a' }));
           g.appendChild(el('circle', { cx: 5.5, cy: 0, r: 0.75, fill: '#ffffff' }));
@@ -1992,7 +2537,6 @@
           g.appendChild(el('ellipse', { cx: 0, cy: 0, rx: 3.9, ry: 2.4, fill: '#d6d3d1', stroke: '#57534e', 'stroke-width': 1 }));
           g.appendChild(el('circle', { cx: 2.7, cy: 0.5, r: 1.25, fill: '#44403c' }));
         } else {
-          // Mallard / Puddler
           g.appendChild(el('ellipse', { cx: -0.5, cy: 0, rx: 4.0, ry: 2.3, fill: '#f8fafc', stroke: '#334155', 'stroke-width': 0.9 }));
           g.appendChild(el('circle', { cx: 3.8, cy: 0, r: 1.55, fill: '#16a34a' }));
         }
@@ -2000,18 +2544,16 @@
       });
 
       // Boat Blind OR TWRA Lake Blind Marker
-      const bg = el('g', { transform: `translate(${BLIND.x},${BLIND.y}) rotate(${BLIND.rotDeg})` });
+      const blindRot = sc.blind.rotDeg + rotDelta;
+      const bg = el('g', { transform: `translate(${bc.x},${bc.y}) rotate(${blindRot})` });
       if (modeCfg.kind === 'boat') {
-        // Tapered Boat Blind Hull (18 ft boat tucked on shoreline)
         bg.appendChild(el('path', {
           d: 'M -3.5 -9.5 L 3.5 -9.5 L 4.5 2.5 Q 4.0 8.8 0 11.5 Q -4.0 8.8 -4.5 2.5 Z',
           fill: '#f97316', stroke: '#ffffff', 'stroke-width': 1.35 * sr
         }));
         bg.appendChild(el('rect', { x: -2.0, y: -6.5, width: 4.0, height: 10.5, rx: 1.2, fill: '#1c1917', opacity: '0.78' }));
-        // Facing arrow
         bg.appendChild(el('polygon', { points: '5.8,-2.6 9.4,0 5.8,2.6', fill: '#ffffff' }));
       } else {
-        // Fixed TWRA Stake Lake Blind (brushed timber box on pilings)
         bg.appendChild(el('rect', {
           x: -4.2, y: -11, width: 8.4, height: 22, rx: 1.4,
           fill: '#f97316', stroke: '#ffffff', 'stroke-width': 1.35 * sr
@@ -2023,14 +2565,18 @@
       }
       G['layer-blind'].appendChild(bg);
 
+      // Put upright blind label cleanly behind the blind relative to facing direction
+      const backRad = ((blindRot + 180) * Math.PI) / 180;
+      const blx = bc.x + Math.cos(backRad) * 20 * sr;
+      const bly = bc.y + Math.sin(backRad) * 20 * sr + 3 * sr;
       G['layer-blind'].appendChild(el('text', {
-        x: BLIND.x - 16 * sr, y: BLIND.y + 4 * sr, 'text-anchor': 'end', fill: '#ffedd5',
-        'font-size': 12 * sr, 'font-weight': '700', 'paint-order': 'stroke', stroke: '#7c2d12', 'stroke-width': 3.5 * sr
-      }, BLIND.label));
+        x: blx, y: bly, 'text-anchor': 'middle', fill: '#ffedd5',
+        'font-size': 11.5 * sr, 'font-weight': '700', 'paint-order': 'stroke', stroke: '#7c2d12', 'stroke-width': 3.5 * sr
+      }, sc.blind.label));
 
       // Compass & Scale Bar
       const cxN = vb.x + 28 * sr, cyN = vb.y + 30 * sr;
-      G['layer-hud'].appendChild(el('circle', { cx: cxN, cy: cyN, r: 19 * sr, fill: '#0b141a', 'fill-opacity': '0.80', stroke: '#94a3b8', 'stroke-width': 1 * sr }));
+      G['layer-hud'].appendChild(el('circle', { cx: cxN, cy: cyN, r: 19 * sr, fill: '#0b141a', 'fill-opacity': '0.82', stroke: '#94a3b8', 'stroke-width': 1 * sr }));
       G['layer-hud'].appendChild(el('polygon', { points: `${cxN},${cyN - 14 * sr} ${cxN - 4.2 * sr},${cyN - 3 * sr} ${cxN + 4.2 * sr},${cyN - 3 * sr}`, fill: '#ef4444' }));
       G['layer-hud'].appendChild(el('polygon', { points: `${cxN},${cyN + 12 * sr} ${cxN - 3.2 * sr},${cyN + 2 * sr} ${cxN + 3.2 * sr},${cyN + 2 * sr}`, fill: '#cbd5e1' }));
       G['layer-hud'].appendChild(el('text', { x: cxN, y: cyN + 3.5 * sr, 'text-anchor': 'middle', fill: '#ffffff', 'font-size': 12 * sr, 'font-weight': '700' }, 'N'));
@@ -2038,7 +2584,7 @@
       const barYds = state.viewMode === 'spread' ? 25 : state.viewMode === 'spot' ? 50 : 100;
       const barPx = barYds * PX_PER_YD;
       const sbX = vb.x + vb.w - barPx - 16 * sr, sbY = vb.y + vb.h - 16 * sr;
-      G['layer-hud'].appendChild(el('rect', { x: sbX - 8 * sr, y: sbY - 19 * sr, width: barPx + 16 * sr, height: 26 * sr, rx: 4 * sr, fill: '#0b141a', 'fill-opacity': '0.80' }));
+      G['layer-hud'].appendChild(el('rect', { x: sbX - 8 * sr, y: sbY - 19 * sr, width: barPx + 16 * sr, height: 26 * sr, rx: 4 * sr, fill: '#0b141a', 'fill-opacity': '0.82' }));
       G['layer-hud'].appendChild(el('path', { d: `M ${sbX} ${sbY - 4 * sr} L ${sbX} ${sbY} L ${sbX + barPx} ${sbY} L ${sbX + barPx} ${sbY - 4 * sr}`, fill: 'none', stroke: '#f8fafc', 'stroke-width': 2 * sr }));
       G['layer-hud'].appendChild(el('text', { x: sbX + barPx / 2, y: sbY - 5 * sr, 'text-anchor': 'middle', fill: '#f8fafc', 'font-size': 12 * sr, 'font-weight': '600' }, `${barYds} yds`));
     }
@@ -2047,7 +2593,12 @@
       const sc = getSc();
       const decoys = getActiveDecoys();
       renderChips();
-      document.getElementById('wind-tag').textContent = `WIND: ${sc.windLabel}`;
+      const blowCompass = ((sc.windBlowDeg + getRotDelta() + 90) % 360 + 360) % 360;
+      const fromCompass = (blowCompass + 180) % 360;
+      const windTxt = (sc.id === 'bcove' || sc.id === 'twra_unit1')
+        ? sc.windLabel
+        : `${degToCompass(fromCompass)} → ${degToCompass(blowCompass)}`;
+      document.getElementById('wind-tag').textContent = `WIND: ${windTxt}`;
       document.getElementById('sp-count').textContent = state.customDecoys[customKey()] ? `${decoys.length} Custom Placed` : sc.count;
       document.getElementById('sp-hole').textContent = sc.hole;
       document.getElementById('sp-hide').textContent = sc.hide;
@@ -2066,9 +2617,255 @@
       drawMap();
     }
 
-    // Pointer Events for Interactive Drag & Drop + Place + Erase
+    // ==================== INTERACTIVE SATELLITE SPOT PICKER MODAL ====================
+    const picker = {
+      open: false,
+      lat: state.spot.lat,
+      lon: state.spot.lon,
+      z: 15,
+      facingDeg: state.spot.facingDeg,
+      showLabels: true,
+      dragging: false,
+      pointers: new Map(),
+      pinchStartDist: 0,
+      pinchStartZ: 15,
+      lastX: 0,
+      lastY: 0
+    };
+
+    function loadSavedSpots() {
+      try { return JSON.parse(localStorage.getItem('oldhickory_spots') || '[]'); } catch { return []; }
+    }
+    function saveSpots(list) {
+      try { localStorage.setItem('oldhickory_spots', JSON.stringify(list.slice(0, 20))); } catch {}
+    }
+
+    function renderJumpStrip() {
+      const wrap = document.getElementById('jump-strip');
+      wrap.innerHTML = '';
+
+      const gpsBtn = document.createElement('button');
+      gpsBtn.type = 'button';
+      gpsBtn.className = 'jump-chip gps';
+      gpsBtn.textContent = '📡 My GPS';
+      gpsBtn.addEventListener('click', useDeviceGps);
+      wrap.appendChild(gpsBtn);
+
+      loadSavedSpots().forEach((sp, idx) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'jump-chip saved';
+        b.innerHTML = `★ ${sp.name} <span class="jump-del" data-del="${idx}">×</span>`;
+        b.addEventListener('click', (e) => {
+          if (e.target && e.target.dataset.del !== undefined) {
+            e.stopPropagation();
+            const arr = loadSavedSpots();
+            arr.splice(Number(e.target.dataset.del), 1);
+            saveSpots(arr);
+            renderJumpStrip();
+            showToast('Removed saved spot');
+            return;
+          }
+          picker.lat = sp.lat;
+          picker.lon = sp.lon;
+          picker.z = 16;
+          setPickerFacing(sp.facingDeg || 90);
+          document.getElementById('picker-spot-name').value = sp.name;
+          renderPickerMap();
+        });
+        wrap.appendChild(b);
+      });
+
+      OHL_LANDMARKS.forEach(lm => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'jump-chip';
+        b.textContent = lm.short;
+        b.addEventListener('click', () => {
+          picker.lat = lm.lat;
+          picker.lon = lm.lon;
+          picker.z = lm.z;
+          setPickerFacing(lm.facing);
+          document.getElementById('picker-spot-name').value = lm.name;
+          renderPickerMap();
+        });
+        wrap.appendChild(b);
+      });
+    }
+
+    function setPickerFacing(deg) {
+      const f = ((Math.round(deg) % 360) + 360) % 360;
+      picker.facingDeg = f;
+      document.getElementById('picker-facing-slider').value = f;
+      document.getElementById('picker-facing-val').textContent = `${degToCompass(f)} (${f}°)`;
+      document.getElementById('reticle-cone').setAttribute('transform', `rotate(${f - 90})`);
+      document.querySelectorAll('.f-btn').forEach(b => b.classList.toggle('active', Number(b.dataset.f) === f));
+    }
+
+    function renderPickerMap() {
+      const vp = document.getElementById('picker-viewport');
+      const w = vp.clientWidth || 390;
+      const h = vp.clientHeight || 400;
+      const zInt = Math.max(11, Math.min(18, Math.round(picker.z)));
+      const { tx, ty } = latLonToTile(picker.lat, picker.lon, zInt);
+      const cx = w / 2, cy = h / 2;
+
+      const minX = Math.floor(tx - cx / 256) - 1;
+      const maxX = Math.floor(tx + cx / 256) + 1;
+      const minY = Math.floor(ty - cy / 256) - 1;
+      const maxY = Math.floor(ty + cy / 256) + 1;
+
+      const satWrap = document.getElementById('picker-tiles');
+      const lblWrap = document.getElementById('picker-labels');
+      const keepSat = new Set();
+      const keepLbl = new Set();
+
+      for (let ix = minX; ix <= maxX; ix++) {
+        for (let iy = minY; iy <= maxY; iy++) {
+          const left = Math.round(cx + (ix - tx) * 256);
+          const top = Math.round(cy + (iy - ty) * 256);
+          const key = `${zInt}_${ix}_${iy}`;
+
+          keepSat.add(key);
+          let img = satWrap.querySelector(`img[data-k="${key}"]`);
+          if (!img) {
+            img = document.createElement('img');
+            img.dataset.k = key;
+            img.src = `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${zInt}/${iy}/${ix}`;
+            satWrap.appendChild(img);
+          }
+          img.style.left = `${left}px`;
+          img.style.top = `${top}px`;
+
+          if (picker.showLabels) {
+            keepLbl.add(key);
+            let limg = lblWrap.querySelector(`img[data-k="${key}"]`);
+            if (!limg) {
+              limg = document.createElement('img');
+              limg.dataset.k = key;
+              limg.src = `https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/${zInt}/${iy}/${ix}`;
+              lblWrap.appendChild(limg);
+            }
+            limg.style.left = `${left}px`;
+            limg.style.top = `${top}px`;
+          }
+        }
+      }
+
+      satWrap.querySelectorAll('img').forEach(im => { if (!keepSat.has(im.dataset.k)) im.remove(); });
+      lblWrap.querySelectorAll('img').forEach(im => { if (!keepLbl.has(im.dataset.k)) im.remove(); });
+      document.getElementById('picker-coord-pill').textContent = `${picker.lat.toFixed(4)}, ${picker.lon.toFixed(4)} · Z${zInt}`;
+    }
+
+    function openSpotPicker() {
+      picker.open = true;
+      picker.lat = state.spot.lat;
+      picker.lon = state.spot.lon;
+      picker.z = 16;
+      setPickerFacing(state.spot.facingDeg);
+      document.getElementById('picker-spot-name').value = state.spot.name || '';
+      const modal = document.getElementById('spot-modal');
+      modal.classList.add('open');
+      modal.setAttribute('aria-hidden', 'false');
+      renderJumpStrip();
+      requestAnimationFrame(renderPickerMap);
+    }
+
+    function closeSpotPicker() {
+      picker.open = false;
+      const modal = document.getElementById('spot-modal');
+      modal.classList.remove('open');
+      modal.setAttribute('aria-hidden', 'true');
+    }
+
+    function useDeviceGps() {
+      if (!navigator.geolocation) {
+        showToast('GPS unavailable on this device');
+        return;
+      }
+      showToast('Finding your GPS location…');
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          picker.lat = pos.coords.latitude;
+          picker.lon = pos.coords.longitude;
+          picker.z = 17;
+          document.getElementById('picker-spot-name').value = 'My GPS Boat Spot';
+          renderPickerMap();
+          showToast('Centered on your GPS position!');
+        },
+        () => showToast('Location permission denied or no GPS fix'),
+        { enableHighAccuracy: true, timeout: 8000 }
+      );
+    }
+
+    // Pan & Pinch-Zoom Events on Satellite Picker
+    const pickerVp = document.getElementById('picker-viewport');
+    pickerVp.addEventListener('pointerdown', (e) => {
+      pickerVp.setPointerCapture(e.pointerId);
+      picker.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (picker.pointers.size === 1) {
+        picker.dragging = true;
+        picker.lastX = e.clientX;
+        picker.lastY = e.clientY;
+      } else if (picker.pointers.size === 2) {
+        const pts = [...picker.pointers.values()];
+        picker.pinchStartDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+        picker.pinchStartZ = picker.z;
+      }
+    });
+
+    pickerVp.addEventListener('pointermove', (e) => {
+      if (!picker.pointers.has(e.pointerId)) return;
+      picker.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+      if (picker.pointers.size === 2 && picker.pinchStartDist > 0) {
+        const pts = [...picker.pointers.values()];
+        const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+        const deltaZ = Math.log2(dist / picker.pinchStartDist);
+        const newZ = Math.max(11, Math.min(18, Math.round(picker.pinchStartZ + deltaZ)));
+        if (newZ !== picker.z) {
+          picker.z = newZ;
+          renderPickerMap();
+        }
+        return;
+      }
+
+      if (picker.dragging && picker.pointers.size === 1) {
+        const dx = e.clientX - picker.lastX;
+        const dy = e.clientY - picker.lastY;
+        picker.lastX = e.clientX;
+        picker.lastY = e.clientY;
+        const zInt = Math.round(picker.z);
+        const { tx, ty } = latLonToTile(picker.lat, picker.lon, zInt);
+        const ll = tileToLatLon(tx - dx / 256, ty - dy / 256, zInt);
+        picker.lat = Math.max(35.8, Math.min(36.8, ll.lat));
+        picker.lon = Math.max(-87.2, Math.min(-85.6, ll.lon));
+        renderPickerMap();
+      }
+    });
+
+    function endPickerPointer(e) {
+      picker.pointers.delete(e.pointerId);
+      if (picker.pointers.size < 2) picker.pinchStartDist = 0;
+      if (picker.pointers.size === 0) picker.dragging = false;
+      else if (picker.pointers.size === 1) {
+        const rem = [...picker.pointers.values()][0];
+        picker.lastX = rem.x;
+        picker.lastY = rem.y;
+      }
+    }
+    pickerVp.addEventListener('pointerup', endPickerPointer);
+    pickerVp.addEventListener('pointercancel', endPickerPointer);
+    pickerVp.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      picker.z = Math.max(11, Math.min(18, picker.z + (e.deltaY < 0 ? 1 : -1)));
+      renderPickerMap();
+    }, { passive: false });
+
+    // ==================== MAIN SVG EDIT / DRAG POINTER EVENTS ====================
     svgEl.addEventListener('pointerdown', (e) => {
       if (!state.editMode) return;
+      const sc = getSc();
       const decoyNode = e.target.closest('.decoy-node');
       const ptSvg = clientToSvg(e.clientX, e.clientY);
 
@@ -2092,7 +2889,8 @@
 
       if (state.brush !== 'move') {
         const list = ensureEditableDecoys();
-        list.push({ x: ptSvg.x, y: ptSvg.y, type: state.brush, jitter: (Math.random() - 0.5) * 20 });
+        const loc = fromDisplayPt(ptSvg.x, ptSvg.y, sc);
+        list.push({ x: loc.x, y: loc.y, type: state.brush, jitter: (Math.random() - 0.5) * 20 });
         renderSpreads();
         document.getElementById('drag-readout').textContent = `Placed ${state.brush} @ ${yardsFromBlind(ptSvg.x, ptSvg.y)} yds (${list.length} total)`;
       }
@@ -2102,9 +2900,11 @@
       if (!state.editMode || state.draggingIdx < 0) return;
       const list = state.customDecoys[customKey()];
       if (!list || !list[state.draggingIdx]) return;
+      const sc = getSc();
       const ptSvg = clientToSvg(e.clientX, e.clientY);
-      list[state.draggingIdx].x = ptSvg.x;
-      list[state.draggingIdx].y = ptSvg.y;
+      const loc = fromDisplayPt(ptSvg.x, ptSvg.y, sc);
+      list[state.draggingIdx].x = loc.x;
+      list[state.draggingIdx].y = loc.y;
       document.getElementById('drag-readout').textContent = `Moving decoy · ${yardsFromBlind(ptSvg.x, ptSvg.y)} yds from blind`;
       drawMap();
     });
@@ -2117,15 +2917,16 @@
       }
     });
 
-    // Wind Matcher (Mode-Aware for Old Hickory!)
-    function degToCompass(deg) {
-      const dirs = ['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'];
-      return dirs[Math.round((((deg % 360) + 360) % 360) / 22.5) % 16];
-    }
-
+    // ==================== SPOT-AWARE WIND MATCHER ====================
     function matchWindToScenario(fromDeg, speedMph = 12, quick = null) {
       const d = ((fromDeg % 360) + 360) % 360;
       const card = degToCompass(d);
+      const facing = state.satMode ? state.spot.facingDeg : 90;
+      const backCompass = (facing + 180) % 360;
+      // rel = 0° when wind is dead at your back; 90° R→L crosswind; 180° wind in face; 270° L→R crosswind
+      const rel = ((d - backCompass) % 360 + 360) % 360;
+      const fCard = degToCompass(facing);
+
       if (state.modeId === 'boat') {
         if (quick === 'q1') return { id: 'bcove', reason: 'Dead calm glass OR heavy 20+ mph whitecaps: tuck the boat inside a sheltered creek cove and run 2 Avian-X Kickers + Puller (NO Mojos).' };
         if (quick === 'q2') return { id: 'bdiver', reason: 'Bluebills, canvasbacks, or ringnecks trading the main river: set 2 diver long-lines off a channel-edge point with a shallow puddler + Kicker pod.' };
@@ -2133,20 +2934,30 @@
         if (speedMph !== null && (speedMph < 5 || speedMph >= 20)) {
           return { id: 'bcove', reason: `${speedMph < 5 ? 'Glass-calm' : 'Heavy blow'} (${speedMph} mph): duck into a sheltered creek cove out of the chop (or glassy glare) with Kickers + Puller.` };
         }
-        if (d >= 250 || d < 35) return { id: 'bpoint', reason: `Wind from ${card} (${d}°): tuck your boat blind into the lee willows of a wooded point with the wind at your back and run the Point J-Hook.` };
-        if (d >= 35 && d < 150) return { id: 'beddy', reason: `Easterly/NE wind from ${card} (${d}°): move your boat to the calm back-eddy on the downstream lee of a point or island out of wind & river current.` };
-        return { id: 'bcross', reason: `Southerly/SW wind from ${card} (${d}°): hide parallel along a straight willow bank with heavy upwind blockers and a clean crossing runway.` };
+        if (rel <= 50 || rel >= 310) {
+          return { id: 'bpoint', reason: `Facing ${fCard} (${facing}°) with wind from ${card} (${d}°): wind sits right at your back! Run the Point J-Hook with Kickers + Puller.` };
+        }
+        if (rel >= 135 && rel <= 225) {
+          return { id: 'beddy', reason: `Facing ${fCard} (${facing}°) with wind from ${card} (${d}°): wind blows toward your boat! Tuck into a calm lee back-eddy or pick an opposite-facing bank on the map.` };
+        }
+        return { id: 'bcross', reason: `Facing ${fCard} (${facing}°) with ${card} (${d}°) crosswind: hide parallel to the willow bank with heavy upwind blockers and a clean crossing runway.` };
       } else {
         if (quick === 'q1') return { id: 'twra_unit1', reason: 'Calm morning or Unit I flooded corn/milo: scale down to 18–28 mallards around the cleared crop pocket with 2 Avian-X Kickers + Puller and ZERO Mojos.' };
         if (quick === 'q2') return { id: 'twra_divers', reason: 'Unit II big-water divers: run two 12-bird diver long-lines out to 105 yds from the stake blind with a shallow puddler + Kicker pod.' };
-        if (quick === 'q3') return { id: 'twra_face', reason: 'Wind blowing into a fixed TWRA blind: stack a heavy blocker wall 28–55 yds out front, kill Mojos, and shoot the South-Flank crossing hole.' };
+        if (quick === 'q3') return { id: 'twra_face', reason: 'Wind blowing into a fixed TWRA blind: stack a heavy blocker wall 28–55 yds out front, kill Mojos, and shoot the flank crossing hole.' };
         if (speedMph !== null && speedMph < 5) {
           return { id: 'twra_unit1', reason: `Light/calm wind (${speedMph} mph): strip down to a natural pocket spread with 2 Avian-X Kickers + Puller and leave Mojos in the bag.` };
         }
-        if (d >= 250 && d < 335) return { id: 'twra_back', reason: `Wind from ${card} (${d}°) sits at the back of your blind—run the textbook Two-Wing Horseshoe straight out front.` };
-        if (d >= 335 || d < 50) return { id: 'twra_lr', reason: `North/NNE crosswind from ${card} (${d}°): pack left-shoulder blockers and run the Asymmetric J for clean L→R crossing shots.` };
-        if (d >= 50 && d < 145) return { id: 'twra_face', reason: `Easterly wind from ${card} (${d}°) blows toward the blind face—pack a tight blocker wall out front, kill Mojos, and shoot the South-Flank crossing hole.` };
-        return { id: 'twra_rl', reason: `South/SW crosswind from ${card} (${d}°): stack right-shoulder blockers and run the Reverse-J for clean R→L crossing shots.` };
+        if (rel <= 45 || rel >= 315) {
+          return { id: 'twra_back', reason: `Facing ${fCard} (${facing}°) with wind from ${card} (${d}°): wind sits at the back of your blind—run the textbook Two-Wing Horseshoe.` };
+        }
+        if (rel > 45 && rel < 135) {
+          return { id: 'twra_rl', reason: `Facing ${fCard} (${facing}°) with ${card} (${d}°) wind blowing right-to-left: stack right-shoulder blockers and run the Reverse-J crossing spread.` };
+        }
+        if (rel >= 135 && rel <= 225) {
+          return { id: 'twra_face', reason: `Facing ${fCard} (${facing}°) with ${card} (${d}°) wind in your face: pack a tight blocker wall out front, kill Mojos, and shoot the flank crossing hole.` };
+        }
+        return { id: 'twra_lr', reason: `Facing ${fCard} (${facing}°) with ${card} (${d}°) wind blowing left-to-right: pack left-shoulder blockers and run the Asymmetric J crossing spread.` };
       }
     }
 
@@ -2158,7 +2969,7 @@
       document.getElementById('rec-reason').textContent = match.reason;
     }
 
-    // Live Weather (supports both native Android bridge AND direct HTTPS fetch!)
+    // Live Weather (uses exact picked OHL spot coordinates!)
     window.onLiveWeather = function(data) {
       try {
         const cur = data && data.current;
@@ -2169,7 +2980,7 @@
         const gust = cur.wind_gusts_10m ? Math.round(cur.wind_gusts_10m) : null;
         const card = degToCompass(wdir);
         document.getElementById('wx-status').textContent = `${temp}°F · ${card} ${wspd} mph${gust ? ' (G' + gust + ')' : ''}`;
-        document.getElementById('wx-detail').textContent = `Old Hickory Lake live · Wind from ${wdir}° (${card})`;
+        document.getElementById('wx-detail').textContent = `${state.spot.name} live · Wind from ${wdir}° (${card})`;
         document.getElementById('btn-live-top').textContent = `${temp}° ${card}`;
         document.getElementById('log-wind').value = `${card} ${wspd} mph · ${temp}°F`;
         applyWindMatch(wdir, wspd, null);
@@ -2183,19 +2994,22 @@
     };
 
     function triggerWeatherFetch() {
-      const m = getMode();
-      document.getElementById('wx-status').textContent = 'Checking Old Hickory wind…';
-      if (window.AndroidPit && window.AndroidPit.fetchLiveWeather) {
+      const lat = state.spot.lat.toFixed(4);
+      const lon = state.spot.lon.toFixed(4);
+      document.getElementById('wx-status').textContent = `Checking ${state.spot.name} wind…`;
+      if (window.AndroidPit && window.AndroidPit.fetchLiveWeatherAt) {
+        window.AndroidPit.fetchLiveWeatherAt(state.spot.lat, state.spot.lon);
+      } else if (window.AndroidPit && window.AndroidPit.fetchLiveWeather) {
         window.AndroidPit.fetchLiveWeather();
       } else {
-        fetch(`https://api.open-meteo.com/v1/forecast?latitude=${m.lat}&longitude=${m.lon}&current=temperature_2m,wind_speed_10m,wind_direction_10m,wind_gusts_10m&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=America%2FChicago`)
+        fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,wind_speed_10m,wind_direction_10m,wind_gusts_10m&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=America%2FChicago`)
           .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
           .then(window.onLiveWeather)
           .catch(() => window.onLiveWeatherError('No signal'));
       }
     }
 
-    // Native Android Compass callback + iOS/Chrome Web Compass
+    // Compass
     window.onCompassHeading = function(deg) {
       state.compassDeg = deg;
       state.compassActive = true;
@@ -2241,23 +3055,30 @@
       showToast(`Matched wind from ${state.compassDeg}° ${degToCompass(state.compassDeg)}`);
     }
 
-    // Share Spread Link (uses live GitHub Pages URL even when shared from Android APK!)
+    // Share Spread + Exact Picked Old Hickory Spot Link
     const LIVE_WEB_BASE = 'https://ckimbrough66.github.io/old-hickory-decoys/';
     async function shareCurrentSpread() {
       const sid = getScId();
       const custom = state.customDecoys[customKey()];
       const base = window.location.protocol === 'file:' ? LIVE_WEB_BASE : window.location.href.split('#')[0];
-      let url = `${base}#m=${state.modeId}&s=${sid}`;
+      const q = new URLSearchParams();
+      q.set('m', state.modeId);
+      q.set('s', sid);
+      q.set('lat', state.spot.lat.toFixed(5));
+      q.set('lon', state.spot.lon.toFixed(5));
+      q.set('f', String(Math.round(state.spot.facingDeg)));
+      if (state.spot.name) q.set('n', state.spot.name);
       if (custom) {
         const encoded = custom.map(d => {
           const baseTok = `${TYPE_CODE[d.type] || 'd'}${Math.round(d.x - 150)}_${Math.round(d.y - 100)}`;
           return d.lineGroup ? `${baseTok}_${d.lineGroup}` : baseTok;
         }).join('.');
-        url += `&c=${encoded}`;
+        q.set('c', encoded);
       }
+      const url = `${base}#${q.toString()}`;
       const sc = getSc();
-      const title = `${getMode().name}: ${sc.title}`;
-      const text = `Check out this Old Hickory Lake decoy spread (${sc.windLabel}):`;
+      const title = `${state.spot.name} — ${sc.title}`;
+      const text = `Old Hickory Lake spread at ${state.spot.name} (${state.spot.lat.toFixed(4)}, ${state.spot.lon.toFixed(4)}):`;
       if (window.location.protocol !== 'file:') {
         try { window.history.replaceState(null, '', url); } catch {}
       }
@@ -2270,9 +3091,9 @@
       }
       try {
         await navigator.clipboard.writeText(url);
-        showToast('Spread link copied! Paste in text/iMessage');
+        showToast('Spot & spread link copied! Paste in text/iMessage');
       } catch {
-        prompt('Copy & text this spread link:', url);
+        prompt('Copy & text this spot + spread link:', url);
       }
     }
 
@@ -2284,11 +3105,12 @@
     }
 
     window.onAndroidBack = function() {
+      if (picker.open) { closeSpotPicker(); return true; }
       if (state.tab !== 'spreads') { switchTab('spreads'); return true; }
       return false;
     };
 
-    // Old Hickory Boat & Blind Bag Persistence (separate localStorage keys)
+    // Decoy Bag Persistence
     const BAG_ITEMS = [
       { key: 'mallards', name: 'Mallards & Gadwall Floaters', sub: 'Shoreline points, coves & Unit I crops', def: 24 },
       { key: 'divers', name: 'Divers (Bluebills / Cans / Ringnecks)', sub: 'High-contrast drakes for Unit II long-lines', def: 24 },
@@ -2348,7 +3170,7 @@
       const m = getMode();
       m.scenarios.forEach(sc => {
         const opt = document.createElement('option');
-        opt.value = `${m.name} · ${sc.short}`;
+        opt.value = `${state.spot.name} · ${sc.short}`;
         opt.textContent = `${m.name} · ${sc.short} (${sc.title})`;
         logSel.appendChild(opt);
       });
@@ -2384,7 +3206,7 @@
       });
     }
 
-    // Event Wiring
+    // ==================== EVENT WIRING ====================
     document.getElementById('btn-mode-boat').addEventListener('click', () => switchMode('boat'));
     document.getElementById('btn-mode-twra').addEventListener('click', () => switchMode('twra'));
     document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
@@ -2402,6 +3224,63 @@
         b.classList.toggle('active', state.layers[k]);
         drawMap();
       });
+    });
+
+    // Spot Picker & Sat Mode Controls
+    document.getElementById('btn-pick-spot').addEventListener('click', openSpotPicker);
+    document.getElementById('btn-close-picker').addEventListener('click', closeSpotPicker);
+    document.getElementById('btn-sat-toggle').addEventListener('click', () => {
+      state.satMode = !state.satMode;
+      updateSpotBar();
+      renderSpreads();
+    });
+    document.getElementById('btn-rot-left').addEventListener('click', () => {
+      state.spot.facingDeg = (state.spot.facingDeg - 15 + 360) % 360;
+      updateSpotBar();
+      renderSpreads();
+    });
+    document.getElementById('btn-rot-right').addEventListener('click', () => {
+      state.spot.facingDeg = (state.spot.facingDeg + 15) % 360;
+      updateSpotBar();
+      renderSpreads();
+    });
+    document.getElementById('btn-zoom-in').addEventListener('click', () => {
+      picker.z = Math.min(18, picker.z + 1);
+      renderPickerMap();
+    });
+    document.getElementById('btn-zoom-out').addEventListener('click', () => {
+      picker.z = Math.max(11, picker.z - 1);
+      renderPickerMap();
+    });
+    document.getElementById('btn-picker-labels').addEventListener('click', () => {
+      picker.showLabels = !picker.showLabels;
+      document.getElementById('btn-picker-labels').classList.toggle('active', picker.showLabels);
+      renderPickerMap();
+    });
+    document.getElementById('picker-facing-slider').addEventListener('input', (e) => {
+      setPickerFacing(Number(e.target.value));
+    });
+    document.querySelectorAll('.f-btn').forEach(b => {
+      b.addEventListener('click', () => setPickerFacing(Number(b.dataset.f)));
+    });
+    document.getElementById('btn-save-spot').addEventListener('click', () => {
+      const nm = document.getElementById('picker-spot-name').value.trim() || `OHL Spot (${picker.lat.toFixed(3)})`;
+      const arr = loadSavedSpots().filter(s => s.name !== nm);
+      arr.unshift({ name: nm, lat: picker.lat, lon: picker.lon, facingDeg: picker.facingDeg });
+      saveSpots(arr);
+      renderJumpStrip();
+      showToast(`Saved "${nm}"`);
+    });
+    document.getElementById('btn-apply-spot').addEventListener('click', () => {
+      const nm = document.getElementById('picker-spot-name').value.trim() || `OHL (${picker.lat.toFixed(3)}, ${picker.lon.toFixed(3)})`;
+      state.spot = { name: nm, lat: picker.lat, lon: picker.lon, facingDeg: picker.facingDeg };
+      state.satMode = true;
+      closeSpotPicker();
+      updateSpotBar();
+      populateLogSpreadSelect();
+      renderSpreads();
+      applyWindMatch((state.spot.facingDeg + 180) % 360, 12, null);
+      showToast(`Spot set: ${nm}`);
     });
 
     document.getElementById('btn-edit-mode').addEventListener('click', () => {

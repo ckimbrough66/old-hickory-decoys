@@ -1,4 +1,5 @@
-const CACHE_NAME = 'old-hickory-v1';
+const CACHE_NAME = 'old-hickory-v2';
+const TILE_CACHE = 'old-hickory-tiles-v1';
 const ASSETS = [
   './',
   './index.html',
@@ -17,13 +18,38 @@ self.addEventListener('install', (e) => {
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+      Promise.all(
+        keys
+          .filter((k) => k !== CACHE_NAME && k !== TILE_CACHE)
+          .map((k) => caches.delete(k))
+      )
     ).then(() => self.clients.claim())
   );
 });
 
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
+
+  // Cache viewed Esri Old Hickory Lake satellite & label tiles for offline lake coves
+  if (url.hostname === 'server.arcgisonline.com') {
+    e.respondWith(
+      caches.open(TILE_CACHE).then((cache) =>
+        cache.match(e.request).then((cached) => {
+          const net = fetch(e.request)
+            .then((resp) => {
+              if (resp && (resp.status === 200 || resp.type === 'opaque')) {
+                cache.put(e.request, resp.clone()).catch(() => {});
+              }
+              return resp;
+            })
+            .catch(() => cached);
+          return cached || net;
+        })
+      )
+    );
+    return;
+  }
+
   if (url.origin !== location.origin) return;
   e.respondWith(
     caches.match(e.request).then((cached) =>
