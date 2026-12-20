@@ -1293,7 +1293,7 @@
             <li><strong>200-Yd Buffer:</strong> Boat &amp; temporary blinds must stay at least <strong>200 yards</strong> from permanent TWRA blinds and other hunting parties.</li>
             <li><strong>Tier 4 Boat Sites:</strong> Hunt within <strong>25 ft</strong> of stake/GPS; remove boat, blind &amp; decoys daily. First party on site before legal shooting time has priority.</li>
             <li><strong>Tier 2 Permanent Blinds:</strong> No access before <strong>4:00 a.m.</strong>; max <strong>8 adults</strong>; permittee must be present. Regular Nov–Feb WMA hunting from registered/staked sites only.</li>
-            <li><strong>Units:</strong> <strong>Unit I</strong> = upstream of Hwy 109 (Barton's Creek, Canoe Branch, Bledsoe Creek, Lock 5 Refuge); <strong>Unit II</strong> = Hwy 109 down to Old Hickory Dam (Station Camp, Drakes Creek, big water).</li>
+            <li><strong>Units:</strong> <strong>Unit I</strong> = Hwy 109 upstream to RM 267 (Barton's Creek, Canoe Branch, Bledsoe Creek, Lock 5 Refuge); <strong>Unit II</strong> = Hwy 109 down to Old Hickory Dam (Station Camp, Drakes Creek, big water); <strong>Unit III</strong> = RM 267 upstream to Old Lock 6 / RM 281 (Second Creek, Hartsville, Goose Creek) — <strong>temporary/boat blinds only</strong>, remove decoys &amp; blinds daily.</li>
           </ul>
         </div>
 
@@ -1551,7 +1551,10 @@
       { name: "Barton's Creek (Unit I)", short: "Barton's Creek", lat: 36.3049, lon: -86.3627, z: 16, facing: 90 },
       { name: 'Canoe Branch (Unit I)', short: 'Canoe Branch', lat: 36.3446, lon: -86.2817, z: 15, facing: 180 },
       { name: 'Bledsoe Creek (Unit I)', short: 'Bledsoe Creek', lat: 36.3740, lon: -86.3570, z: 15, facing: 135 },
-      { name: "Lock 5 / Hunter's Pt", short: 'Lock 5', lat: 36.3037, lon: -86.2626, z: 15, facing: 180 },
+      { name: "Lock 5 / Hunter's Pt (Unit I)", short: 'Lock 5', lat: 36.3037, lon: -86.2626, z: 15, facing: 180 },
+      { name: 'Second Creek (Unit III)', short: 'Unit III · 2nd Ck', lat: 36.3610, lon: -86.2140, z: 15, facing: 135 },
+      { name: 'Hartsville Bend (Unit III)', short: 'Unit III · Hartsville', lat: 36.3690, lon: -86.1680, z: 15, facing: 180 },
+      { name: 'Big Goose Ck / Lock 6 (Unit III)', short: 'Unit III · Lock 6', lat: 36.3535, lon: -86.1480, z: 15, facing: 180 },
       { name: 'Hwy 109 Bridge', short: 'Hwy 109', lat: 36.3220, lon: -86.4470, z: 14, facing: 90 },
       { name: 'Station Camp (Unit II)', short: 'Station Camp', lat: 36.3310, lon: -86.4805, z: 15, facing: 150 },
       { name: 'Drakes Creek (Unit II)', short: 'Drakes Creek', lat: 36.2662, lon: -86.6079, z: 15, facing: 135 },
@@ -2801,6 +2804,7 @@
     // Pan & Pinch-Zoom Events on Satellite Picker
     const pickerVp = document.getElementById('picker-viewport');
     pickerVp.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('button')) return;
       pickerVp.setPointerCapture(e.pointerId);
       picker.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
       if (picker.pointers.size === 1) {
