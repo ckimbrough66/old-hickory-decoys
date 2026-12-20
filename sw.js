@@ -1,4 +1,4 @@
-const CACHE_NAME = 'old-hickory-v4';
+const CACHE_NAME = 'old-hickory-v5';
 const TILE_CACHE = 'old-hickory-tiles-v1';
 const ASSETS = [
   './',
@@ -30,8 +30,8 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
 
-  // Cache viewed Esri Old Hickory Lake satellite & label tiles for offline lake coves
-  if (url.hostname === 'server.arcgisonline.com') {
+  // Cache viewed Esri satellite tiles & USGS NHD shoreline water masks for offline coves
+  if (url.hostname === 'server.arcgisonline.com' || url.hostname === 'hydro.nationalmap.gov') {
     e.respondWith(
       caches.open(TILE_CACHE).then((cache) =>
         cache.match(e.request).then((cached) => {

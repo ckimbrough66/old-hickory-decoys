@@ -400,6 +400,104 @@
     .decoy-node { cursor: pointer; }
     .map-svg.editing .decoy-node { cursor: grab; }
 
+    /* Water Check & Max Distance Control Strip */
+    .water-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 7px 10px;
+      background: var(--surface-2);
+      border-top: 1px solid var(--border);
+    }
+    .dist-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .dist-lbl {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .dist-pills {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex: 1;
+      justify-content: flex-end;
+      flex-wrap: nowrap;
+    }
+    .dist-btn {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--muted);
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 4px 7px;
+      border-radius: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .dist-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+    .water-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .water-status {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--sky);
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+    }
+    .water-status.ok { color: var(--ok); }
+    .water-status.warn { color: #fb923c; }
+    .water-status.bad { color: #f87171; }
+    .water-btns {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+    .w-pill {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--muted);
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 4px 8px;
+      border-radius: 7px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .w-pill.active {
+      background: rgba(14, 165, 233, 0.2);
+      border-color: var(--accent);
+      color: var(--sky);
+    }
+    .w-pill.face-btn {
+      border-color: rgba(34, 197, 94, 0.45);
+      background: rgba(34, 197, 94, 0.12);
+      color: #86efac;
+    }
+    .w-pill.face-btn.alert {
+      border-color: #f97316;
+      background: rgba(249, 115, 22, 0.25);
+      color: #fed7aa;
+    }
+
     /* Compact Legend Strip */
     .legend-bar {
       display: flex;
@@ -1351,6 +1449,28 @@
             <button id="btn-rot-right" type="button" class="rot-btn">+15° ↻</button>
           </div>
 
+          <!-- Max Spread Distance & Automatic Water Guard Strip -->
+          <div id="water-bar" class="water-bar">
+            <div class="dist-row">
+              <span class="dist-lbl">Max Dist:</span>
+              <div class="dist-pills">
+                <button type="button" class="dist-btn active" data-md="auto">Auto</button>
+                <button type="button" class="dist-btn" data-md="20">20y</button>
+                <button type="button" class="dist-btn" data-md="30">30y</button>
+                <button type="button" class="dist-btn" data-md="40">40y</button>
+                <button type="button" class="dist-btn" data-md="60">60y</button>
+                <button type="button" class="dist-btn" data-md="0">Full</button>
+              </div>
+            </div>
+            <div id="water-row" class="water-row">
+              <span id="water-status" class="water-status">🌊 Checking shoreline water…</span>
+              <div class="water-btns">
+                <button id="btn-water-guard" type="button" class="w-pill active" title="Keep decoys off land & onto open water">🌊 Water: ON</button>
+                <button id="btn-face-water" type="button" class="w-pill face-btn" title="Rotate spread to face open water">Face Water</button>
+              </div>
+            </div>
+          </div>
+
           <div id="map-legend" class="legend-bar"></div>
 
           <div class="layer-strip">
@@ -1707,7 +1827,7 @@
 
     // ==================== OLD HICKORY LAKE LANDMARKS ====================
     const OHL_LANDMARKS = [
-      { name: "Barton's Creek (Unit I)", short: "Barton's Creek", lat: 36.3049, lon: -86.3627, z: 16, facing: 90 },
+      { name: "Barton's Creek (Unit I)", short: "Barton's Creek", lat: 36.3049, lon: -86.36225, z: 16, facing: 90 },
       { name: 'Canoe Branch (Unit I)', short: 'Canoe Branch', lat: 36.3446, lon: -86.2817, z: 15, facing: 180 },
       { name: 'Bledsoe Creek (Unit I)', short: 'Bledsoe Creek', lat: 36.3740, lon: -86.3570, z: 15, facing: 135 },
       { name: "Lock 5 / Hunter's Pt (Unit I)", short: 'Lock 5', lat: 36.3037, lon: -86.2626, z: 15, facing: 180 },
@@ -2210,9 +2330,12 @@
     function loadSavedActiveSpot() {
       try {
         const s = JSON.parse(localStorage.getItem('oldhickory_active_spot') || 'null');
-        if (s && typeof s.lat === 'number' && typeof s.lon === 'number') return s;
+        if (s && typeof s.lat === 'number' && typeof s.lon === 'number') {
+          if (s.maxDistYd === undefined) s.maxDistYd = 'auto';
+          return s;
+        }
       } catch {}
-      return { name: "Barton's Creek (Unit I)", lat: 36.3049, lon: -86.3627, facingDeg: 90 };
+      return { name: "Barton's Creek (Unit I)", lat: 36.3049, lon: -86.36225, facingDeg: 90, maxDistYd: 'auto' };
     }
 
     const state = {
@@ -2222,6 +2345,8 @@
       viewMode: 'spot',
       satMode: true,
       spot: loadSavedActiveSpot(),
+      waterGuard: true,
+      autoOrientPending: false,
       twraUnitFilter: 'all',
       activeBlindId: '',
       night: false,
@@ -2234,6 +2359,341 @@
       recScenarioId: 'bpoint',
       layers: { ranges: true, flights: true, wind: true }
     };
+
+    // ==================== USGS NHD + ESRI WATER MASK ENGINE ====================
+    // Covers ±220 yards around active spot (256x256 px => ~1.72 yd/px) in exact EPSG:3857 Mercator
+    const WATER_MASK_SIZE = 256;
+    const WATER_MASK_HALF_YD = 220;
+    const waterMaskCache = new Map();
+
+    function waterSpotKey(lat, lon) {
+      return `${lat.toFixed(4)},${lon.toFixed(4)}`;
+    }
+    function latLonToMerc(lat, lon) {
+      const x = lon * 20037508.34 / 180;
+      const y = Math.log(Math.tan((90 + lat) * Math.PI / 360)) / (Math.PI / 180) * (20037508.34 / 180);
+      return { x, y };
+    }
+    function getActiveWaterMask() {
+      return waterMaskCache.get(waterSpotKey(state.spot.lat, state.spot.lon)) || null;
+    }
+
+    function finalizeWaterMask(entry, grid, source) {
+      entry.grid = grid;
+      entry.source = source;
+      entry.status = 'ready';
+      entry.ready = true;
+      // Check if spot sits inside a seasonal flooded crop impoundment (< 3% permanent NHD water within 75 yds)
+      const cx = WATER_MASK_SIZE / 2;
+      const radPx = Math.round((75 / WATER_MASK_HALF_YD) * (WATER_MASK_SIZE / 2));
+      let tot = 0, wat = 0;
+      for (let dy = -radPx; dy <= radPx; dy += 2) {
+        for (let dx = -radPx; dx <= radPx; dx += 2) {
+          if (dx * dx + dy * dy > radPx * radPx) continue;
+          const px = cx + dx, py = cx + dy;
+          if (px >= 0 && px < WATER_MASK_SIZE && py >= 0 && py < WATER_MASK_SIZE) {
+            tot++;
+            if (grid[py * WATER_MASK_SIZE + px]) wat++;
+          }
+        }
+      }
+      entry.waterRatio75 = tot ? wat / tot : 0;
+      entry.isImpoundment = entry.waterRatio75 < 0.03;
+
+      if (waterSpotKey(state.spot.lat, state.spot.lon) === entry.key) {
+        if (state.autoOrientPending && !entry.isImpoundment) {
+          state.autoOrientPending = false;
+          const curFetch = measureFacingFetch(entry, state.spot.facingDeg);
+          const best = findBestWaterFacing(entry);
+          if (best && curFetch.fetchYd < 22 && best.fetchYd >= 26) {
+            state.spot.facingDeg = best.bestDeg;
+            updateSpotBar();
+            applyWindMatch((state.spot.facingDeg + 180) % 360, 12, null);
+            showToast(`🌊 Faced open water (${degToCompass(best.bestDeg)} · ${best.fetchYd}y)`);
+          }
+        } else {
+          state.autoOrientPending = false;
+        }
+        drawMap();
+      }
+    }
+
+    function loadEsriTopoWaterFallback(entry) {
+      const z = 17;
+      const { tx, ty } = latLonToTile(entry.lat, entry.lon, z);
+      const tYds = tileYards(entry.lat, z);
+      const halfTiles = WATER_MASK_HALF_YD / tYds;
+      const minX = Math.floor(tx - halfTiles), maxX = Math.floor(tx + halfTiles);
+      const minY = Math.floor(ty - halfTiles), maxY = Math.floor(ty + halfTiles);
+      const canvas = document.createElement('canvas');
+      canvas.width = WATER_MASK_SIZE;
+      canvas.height = WATER_MASK_SIZE;
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+      const tiles = [];
+      for (let ix = minX; ix <= maxX; ix++) {
+        for (let iy = minY; iy <= maxY; iy++) tiles.push({ ix, iy });
+      }
+      let done = 0, ok = 0;
+      tiles.forEach(({ ix, iy }) => {
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        const finish = (loaded) => {
+          if (loaded) {
+            ok++;
+            const sx = WATER_MASK_SIZE / (2 * halfTiles);
+            const dx = (ix - (tx - halfTiles)) * sx;
+            const dy = (iy - (ty - halfTiles)) * sx;
+            ctx.drawImage(img, dx, dy, sx + 0.5, sx + 0.5);
+          }
+          if (++done === tiles.length) {
+            if (!ok) {
+              entry.status = 'offline';
+              entry.ready = false;
+              if (waterSpotKey(state.spot.lat, state.spot.lon) === entry.key) drawMap();
+              return;
+            }
+            try {
+              const data = ctx.getImageData(0, 0, WATER_MASK_SIZE, WATER_MASK_SIZE).data;
+              const grid = new Uint8Array(WATER_MASK_SIZE * WATER_MASK_SIZE);
+              for (let i = 0, p = 0; i < grid.length; i++, p += 4) {
+                const r = data[p], g = data[p + 1], b = data[p + 2];
+                // Esri World_Topo_Map water is clean light blue ~(204, 237, 255)
+                if (b - r > 26 && b > 205 && g > 208) grid[i] = 1;
+              }
+              finalizeWaterMask(entry, grid, 'Esri Topo');
+            } catch {
+              entry.status = 'offline';
+              entry.ready = false;
+              if (waterSpotKey(state.spot.lat, state.spot.lon) === entry.key) drawMap();
+            }
+          }
+        };
+        img.onload = () => finish(true);
+        img.onerror = () => finish(false);
+        img.src = `https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/${z}/${iy}/${ix}`;
+      });
+    }
+
+    function ensureWaterMask(lat = state.spot.lat, lon = state.spot.lon) {
+      if (!state.satMode) return null;
+      const key = waterSpotKey(lat, lon);
+      const cached = waterMaskCache.get(key);
+      if (cached) {
+        if (cached.ready && state.autoOrientPending && !cached.isImpoundment) {
+          state.autoOrientPending = false;
+          const curFetch = measureFacingFetch(cached, state.spot.facingDeg);
+          const best = findBestWaterFacing(cached);
+          if (best && curFetch.fetchYd < 22 && best.fetchYd >= 26) {
+            state.spot.facingDeg = best.bestDeg;
+            updateSpotBar();
+            applyWindMatch((state.spot.facingDeg + 180) % 360, 12, null);
+            showToast(`🌊 Faced open water (${degToCompass(best.bestDeg)} · ${best.fetchYd}y)`);
+          }
+        }
+        return cached;
+      }
+      const entry = { key, lat, lon, status: 'loading', ready: false, grid: null, isImpoundment: false, source: '' };
+      waterMaskCache.set(key, entry);
+
+      const { x: mx, y: my } = latLonToMerc(lat, lon);
+      const halfM = (WATER_MASK_HALF_YD * 0.9144) / Math.cos(lat * Math.PI / 180);
+      const nhdUrl = `https://hydro.nationalmap.gov/arcgis/rest/services/nhd/MapServer/export?bbox=${(mx - halfM).toFixed(2)},${(my - halfM).toFixed(2)},${(mx + halfM).toFixed(2)},${(my + halfM).toFixed(2)}&bboxSR=3857&imageSR=3857&size=${WATER_MASK_SIZE},${WATER_MASK_SIZE}&layers=show:9,12&transparent=true&format=png32&f=image`;
+
+      let settled = false;
+      const fallbackTimer = setTimeout(() => {
+        if (!settled) { settled = true; loadEsriTopoWaterFallback(entry); }
+      }, 4500);
+
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(fallbackTimer);
+        try {
+          const canvas = document.createElement('canvas');
+          canvas.width = WATER_MASK_SIZE;
+          canvas.height = WATER_MASK_SIZE;
+          const ctx = canvas.getContext('2d', { willReadFrequently: true });
+          ctx.drawImage(img, 0, 0, WATER_MASK_SIZE, WATER_MASK_SIZE);
+          const data = ctx.getImageData(0, 0, WATER_MASK_SIZE, WATER_MASK_SIZE).data;
+          const grid = new Uint8Array(WATER_MASK_SIZE * WATER_MASK_SIZE);
+          for (let i = 0, p = 3; i < grid.length; i++, p += 4) {
+            if (data[p] > 20) grid[i] = 1;
+          }
+          finalizeWaterMask(entry, grid, 'USGS NHD');
+        } catch {
+          loadEsriTopoWaterFallback(entry);
+        }
+      };
+      img.onerror = () => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(fallbackTimer);
+        loadEsriTopoWaterFallback(entry);
+      };
+      img.src = nhdUrl;
+      return entry;
+    }
+
+    // Query water at yard offset (dxYd East, dyYd South) from spot center
+    function isWaterYd(mask, dxYd, dyYd, strict = false) {
+      if (!mask || !mask.ready || !mask.grid) return true;
+      const px = Math.round((WATER_MASK_SIZE / 2) + (dxYd / WATER_MASK_HALF_YD) * (WATER_MASK_SIZE / 2));
+      const py = Math.round((WATER_MASK_SIZE / 2) + (dyYd / WATER_MASK_HALF_YD) * (WATER_MASK_SIZE / 2));
+      if (px < 1 || px >= WATER_MASK_SIZE - 1 || py < 1 || py >= WATER_MASK_SIZE - 1) return false;
+      const idx = py * WATER_MASK_SIZE + px;
+      if (!mask.grid[idx]) return false;
+      if (!strict) return true;
+      return Boolean(mask.grid[idx - 1] && mask.grid[idx + 1] && mask.grid[idx - WATER_MASK_SIZE] && mask.grid[idx + WATER_MASK_SIZE]);
+    }
+
+    function isWaterSvg(mask, dispX, dispY, bc, pxPerYd, strict = false) {
+      return isWaterYd(mask, (dispX - bc.x) / pxPerYd, (dispY - bc.y) / pxPerYd, strict);
+    }
+
+    // Ray-march a single compass heading (0=N, 90=E) to measure contiguous open water reach
+    function rayWaterFetch(mask, compassDeg) {
+      const rad = ((compassDeg - 90) * Math.PI) / 180;
+      const ux = Math.cos(rad), uy = Math.sin(rad);
+      let entered = false, entryYd = 0, lastWaterYd = 0, dryRun = 0;
+      for (let r = 4; r <= 145; r += 2) {
+        const w = isWaterYd(mask, ux * r, uy * r, false);
+        if (!entered) {
+          if (w) { entered = true; entryYd = r; lastWaterYd = r; dryRun = 0; }
+          else if (r >= 55) break;
+        } else {
+          if (w) { lastWaterYd = r; dryRun = 0; }
+          else {
+            dryRun++;
+            if (dryRun >= 3) break; // 6 yds of solid land = opposite bank / island
+          }
+        }
+      }
+      if (!entered) return { entryYd: 999, fetchYd: 0 };
+      return { entryYd, fetchYd: Math.max(0, lastWaterYd - 3) };
+    }
+
+    function measureFacingFetch(mask, facingDeg) {
+      if (!mask || !mask.ready || mask.isImpoundment) return { fetchYd: 120, entryYd: 10, centerFetchYd: 120 };
+      const offsets = [-22, -11, 0, 11, 22];
+      const rays = offsets.map(o => rayWaterFetch(mask, (facingDeg + o + 360) % 360));
+      const fetches = rays.map(r => r.fetchYd).sort((a, b) => a - b);
+      const center = rays[2];
+      // Use 2nd smallest (30th percentile) blended with center ray so narrow pinch coves cap accurately
+      const safeFetch = center.fetchYd > 0 ? Math.min(center.fetchYd, Math.max(fetches[1], Math.round(center.fetchYd * 0.72))) : fetches[2];
+      const entryYd = center.entryYd < 999 ? center.entryYd : Math.min(...rays.map(r => r.entryYd));
+      return { fetchYd: Math.round(safeFetch), entryYd: entryYd < 999 ? entryYd : 10, centerFetchYd: Math.round(center.fetchYd) };
+    }
+
+    function findBestWaterFacing(mask) {
+      if (!mask || !mask.ready || mask.isImpoundment) return null;
+      let bestDeg = 90, bestScore = -1, bestFetch = 0;
+      for (let deg = 0; deg < 360; deg += 5) {
+        const offsets = [-24, -12, 0, 12, 24];
+        const weights = [0.6, 0.9, 1.35, 0.9, 0.6];
+        let score = 0;
+        let centerFetch = 0;
+        for (let i = 0; i < offsets.length; i++) {
+          const r = rayWaterFetch(mask, (deg + offsets[i] + 360) % 360);
+          if (i === 2) centerFetch = r.fetchYd;
+          const span = Math.max(0, Math.min(95, r.fetchYd) - Math.min(34, r.entryYd));
+          const bonus = r.fetchYd >= 35 ? 18 : 0;
+          score += (span + bonus) * weights[i];
+        }
+        if (score > bestScore) {
+          bestScore = score;
+          bestDeg = deg;
+          bestFetch = centerFetch;
+        }
+      }
+      return { bestDeg, fetchYd: Math.round(bestFetch) };
+    }
+
+    // Clamp a decoy (or kill hole) onto the nearest open water inside the forward hunting sector & effectiveMaxYd without piling
+    function nudgeSvgPointToWater(dp, bc, pxPerYd, mask, effectiveMaxYd, minStartYd, placedPts, preferStrict = true) {
+      if (isWaterSvg(mask, dp.x, dp.y, bc, pxPerYd, preferStrict)) {
+        return { x: dp.x, y: dp.y, onWater: true, nudged: false };
+      }
+      const dx0 = dp.x - bc.x, dy0 = dp.y - bc.y;
+      const r0Yd = Math.hypot(dx0, dy0) / pxPerYd;
+      const facingRad = ((state.spot.facingDeg - 90) * Math.PI) / 180;
+      const maxCapYd = Math.min(145, effectiveMaxYd < 900 ? effectiveMaxYd : Math.max(95, r0Yd));
+      const minYd = Math.max(7, Math.min(minStartYd || 8, maxCapYd - 3));
+      if (minYd > maxCapYd) return { x: dp.x, y: dp.y, onWater: false, nudged: false };
+
+      const search = (strictMode, minSpacingPx) => {
+        let best = null, bestCost = Infinity;
+        // Search forward hunting sector (±68° around facingDeg) so decoys never warp behind a peninsula into another cove
+        for (let aDeg = -66; aDeg <= 66; aDeg += 6) {
+          const ang = facingRad + (aDeg * Math.PI) / 180;
+          const ca = Math.cos(ang), sa = Math.sin(ang);
+          for (let rYd = minYd; rYd <= maxCapYd; rYd += 2.5) {
+            const cx = bc.x + ca * rYd * pxPerYd;
+            const cy = bc.y + sa * rYd * pxPerYd;
+            if (!isWaterSvg(mask, cx, cy, bc, pxPerYd, strictMode)) continue;
+            let tooClose = false;
+            if (placedPts && minSpacingPx > 0) {
+              for (let k = 0; k < placedPts.length; k++) {
+                if (Math.hypot(cx - placedPts[k].x, cy - placedPts[k].y) < minSpacingPx) { tooClose = true; break; }
+              }
+            }
+            if (tooClose) continue;
+            const distCost = Math.hypot(cx - dp.x, cy - dp.y) + Math.abs(rYd - r0Yd) * 0.18;
+            if (distCost < bestCost) {
+              bestCost = distCost;
+              best = { x: cx, y: cy, onWater: true, nudged: true };
+            }
+          }
+        }
+        return best;
+      };
+
+      return search(true, 3.8) || search(false, 2.8) || search(false, 0) || { x: dp.x, y: dp.y, onWater: false, nudged: false };
+    }
+
+    // ==================== MAX DISTANCE SCALING HELPERS ====================
+    function getPresetMaxYd(sc, pxPerYd) {
+      let m = 25;
+      sc.decoys.forEach(d => {
+        const r = Math.hypot(d.x - sc.blind.x, d.y - sc.blind.y) / pxPerYd;
+        if (r > m) m = r;
+      });
+      return m;
+    }
+
+    function getEffectiveMaxYd(sc, pxPerYd, mask) {
+      const md = state.spot.maxDistYd;
+      const presetMax = getPresetMaxYd(sc, pxPerYd);
+      if (md === 'auto' || md === undefined) {
+        if (state.satMode && mask && mask.ready && !mask.isImpoundment) {
+          const f = measureFacingFetch(mask, state.spot.facingDeg);
+          if (f.fetchYd >= 18) return Math.min(presetMax, Math.max(20, f.fetchYd));
+        }
+        return presetMax;
+      }
+      const num = Number(md);
+      if (!num || num <= 0) return 999; // Full
+      return num;
+    }
+
+    function scalePresetPtForMaxDist(x, y, sc, pxPerYd, presetMaxYd, effectiveMaxYd) {
+      if (effectiveMaxYd >= presetMaxYd - 0.5) return { x, y };
+      const dx = x - sc.blind.x, dy = y - sc.blind.y;
+      const rPx = Math.hypot(dx, dy);
+      if (rPx < 0.01) return { x, y };
+      const rYd = rPx / pxPerYd;
+      const rFloor = Math.min(11, effectiveMaxYd * 0.44);
+      let rNewYd;
+      if (rYd <= rFloor) {
+        rNewYd = rYd * Math.min(1, effectiveMaxYd / 22);
+      } else {
+        const t = (rYd - rFloor) / Math.max(1, presetMaxYd - rFloor);
+        rNewYd = rFloor + t * Math.max(6, effectiveMaxYd - rFloor);
+      }
+      const k = (rNewYd * pxPerYd) / rPx;
+      return { x: sc.blind.x + dx * k, y: sc.blind.y + dy * k };
+    }
 
     const ns = 'http://www.w3.org/2000/svg';
     const svgEl = document.getElementById('tactical-map');
@@ -2271,9 +2731,24 @@
       if (state.customDecoys[k]) return state.customDecoys[k];
       return getSc().decoys.map(d => ({ ...d }));
     }
+
+    // Track last rendered display positions so Edit/Drag starts from exact water-fitted spots
+    let lastRenderedDisp = [];
     function ensureEditableDecoys() {
       const k = customKey();
-      if (!state.customDecoys[k]) state.customDecoys[k] = getSc().decoys.map(d => ({ ...d }));
+      if (!state.customDecoys[k]) {
+        const sc = getSc();
+        if (lastRenderedDisp.length === sc.decoys.length) {
+          state.customDecoys[k] = lastRenderedDisp.map(d => {
+            const loc = fromDisplayPt(d.dp.x, d.dp.y, sc);
+            const obj = { x: loc.x, y: loc.y, type: d.type, jitter: d.jitter || 0 };
+            if (d.lineGroup) obj.lineGroup = d.lineGroup;
+            return obj;
+          });
+        } else {
+          state.customDecoys[k] = sc.decoys.map(d => ({ ...d }));
+        }
+      }
       return state.customDecoys[k];
     }
 
@@ -2289,13 +2764,15 @@
     }
 
     // Dynamic ViewBox centered on the blind + shifted forward along facing direction
-    function getViewBox(sc, viewMode) {
+    function getViewBox(sc, viewMode, effMaxYd = 90) {
       if (viewMode === 'full') return { x: 0, y: 0, w: 760, h: 520 };
       const b = getBlindCenter(sc);
-      const w = viewMode === 'spread' ? 245 : 360;
-      const h = viewMode === 'spread' ? 200 : 295;
+      const tight = effMaxYd <= 35;
+      const w = viewMode === 'spread' ? (tight ? 205 : 245) : (tight ? 290 : 360);
+      const h = viewMode === 'spread' ? (tight ? 168 : 200) : (tight ? 238 : 295);
       if (state.satMode) {
-        const fwd = viewMode === 'spread' ? 52 : 68;
+        const baseFwd = viewMode === 'spread' ? 52 : 68;
+        const fwd = tight ? Math.min(baseFwd, Math.max(24, effMaxYd * 0.85)) : baseFwd;
         const rad = ((state.spot.facingDeg - 90) * Math.PI) / 180;
         const cx = b.x + Math.cos(rad) * fwd;
         const cy = b.y + Math.sin(rad) * fwd;
@@ -2314,17 +2791,32 @@
       };
     }
 
+    function updateWaterControlsUI() {
+      const mdVal = state.spot.maxDistYd === undefined ? 'auto' : String(state.spot.maxDistYd);
+      document.querySelectorAll('.dist-btn').forEach(b => b.classList.toggle('active', b.dataset.md === mdVal));
+      const wgBtn = document.getElementById('btn-water-guard');
+      if (wgBtn) {
+        wgBtn.classList.toggle('active', state.waterGuard);
+        wgBtn.textContent = state.waterGuard ? '🌊 Water: ON' : '🌊 Water: OFF';
+      }
+      const wRow = document.getElementById('water-row');
+      if (wRow) wRow.style.display = state.satMode ? 'flex' : 'none';
+    }
+
     function updateSpotBar() {
       const f = ((Math.round(state.spot.facingDeg) % 360) + 360) % 360;
       const card = degToCompass(f);
+      const mdLabel = (state.spot.maxDistYd && state.spot.maxDistYd !== 'auto' && Number(state.spot.maxDistYd) > 0)
+        ? ` · ≤${state.spot.maxDistYd}y` : '';
       document.getElementById('spot-bar-name').textContent = `📍 ${state.spot.name || 'Custom OHL Spot'}`;
-      document.getElementById('spot-bar-coords').textContent = `${state.spot.lat.toFixed(4)}, ${state.spot.lon.toFixed(4)} · Facing ${card} (${f}°)`;
+      document.getElementById('spot-bar-coords').textContent = `${state.spot.lat.toFixed(4)}, ${state.spot.lon.toFixed(4)} · Facing ${card} (${f}°)${mdLabel}`;
       document.getElementById('btn-sat-toggle').classList.toggle('active', state.satMode);
       document.getElementById('btn-sat-toggle').textContent = state.satMode ? 'Sat' : 'Map';
       document.getElementById('rotate-bar').style.display = state.satMode ? 'flex' : 'none';
       document.getElementById('rot-readout').textContent = `Spread Facing: ${card} (${f}°)`;
       document.getElementById('wx-kicker').textContent = `${state.spot.name || 'Old Hickory Lake'} Live Weather`;
       document.getElementById('wind-facing-hint').innerHTML = `Your spot faces <strong>${card} (${f}°)</strong>. Tap a wind direction or point phone into the wind and tap <strong>Use Compass</strong>.`;
+      updateWaterControlsUI();
       try { localStorage.setItem('oldhickory_active_spot', JSON.stringify(state.spot)); } catch {}
     }
 
@@ -2342,15 +2834,22 @@
       const lon = parseFloat(params.get('lon'));
       const f = parseFloat(params.get('f'));
       const nm = params.get('n');
+      const md = params.get('md');
+      const wg = params.get('wg');
       if (!Number.isNaN(lat) && !Number.isNaN(lon)) {
         state.spot = {
           lat, lon,
           facingDeg: !Number.isNaN(f) ? f : 90,
-          name: nm || 'Shared OHL Spot'
+          name: nm || 'Shared OHL Spot',
+          maxDistYd: md === 'auto' ? 'auto' : (md !== null && !Number.isNaN(Number(md)) ? Number(md) : 'auto')
         };
         state.satMode = true;
         document.getElementById('shared-banner').classList.add('show');
+      } else if (md !== null) {
+        state.spot.maxDistYd = md === 'auto' ? 'auto' : Number(md);
       }
+      if (wg === '0') state.waterGuard = false;
+      else if (wg === '1') state.waterGuard = true;
       const c = params.get('c');
       if (c) {
         const parsed = [];
@@ -2492,14 +2991,18 @@
     function drawMap() {
       const modeCfg = getMode();
       const sc = getSc();
+      const isCustom = Boolean(state.customDecoys[customKey()]);
       const decoys = getActiveDecoys();
-      const vb = getViewBox(sc, state.viewMode);
+      const PX_PER_YD = modeCfg.pxPerYd;
+      const mask = state.satMode ? ensureWaterMask() : null;
+      const presetMaxYd = getPresetMaxYd(sc, PX_PER_YD);
+      const effMaxYd = getEffectiveMaxYd(sc, PX_PER_YD, mask);
+      const vb = getViewBox(sc, state.viewMode, effMaxYd);
       const bc = getBlindCenter(sc);
       const rotDelta = getRotDelta();
       svgEl.setAttribute('viewBox', `${vb.x} ${vb.y} ${vb.w} ${vb.h}`);
       svgEl.classList.toggle('editing', state.editMode);
       const sr = vb.w / 760;
-      const PX_PER_YD = modeCfg.pxPerYd;
 
       // Toggle procedural terrain vs real satellite tiles
       document.getElementById('terrain-boat').style.display = (!state.satMode && state.modeId === 'boat') ? 'inline' : 'none';
@@ -2513,26 +3016,38 @@
       const G = {};
       ids.forEach(id => { G[id] = document.getElementById(id); G[id].innerHTML = ''; });
 
+      const waterReady = Boolean(state.satMode && mask && mask.ready && !mask.isImpoundment);
+      const fetchInfo = waterReady ? measureFacingFetch(mask, state.spot.facingDeg) : { fetchYd: 120, entryYd: 10, centerFetchYd: 120 };
+      const distRatio = effMaxYd < presetMaxYd ? Math.max(0.54, Math.min(1, effMaxYd / Math.max(35, presetMaxYd))) : 1;
+
+      // Helper to transform a preset point with Max Distance scaling + rotation
+      const toScaledDisp = (x, y) => {
+        const sp = scalePresetPtForMaxDist(x, y, sc, PX_PER_YD, presetMaxYd, effMaxYd);
+        return toDisplayPt(sp.x, sp.y, sc);
+      };
+
       // Yardage Rings & Shooting Cone
       if (state.layers.ranges) {
         const bx = bc.x, by = bc.y;
         const fr = ((sc.shootDirDeg + rotDelta) * Math.PI) / 180;
         const ha = (48 * Math.PI) / 180;
-        const mr = 40 * PX_PER_YD;
+        const mr = Math.min(40, Math.max(20, effMaxYd < 900 ? effMaxYd : 40)) * PX_PER_YD;
         G['layer-ranges'].appendChild(el('path', {
           d: `M ${bx} ${by} L ${bx + Math.cos(fr - ha) * mr} ${by + Math.sin(fr - ha) * mr} A ${mr} ${mr} 0 0 1 ${bx + Math.cos(fr + ha) * mr} ${by + Math.sin(fr + ha) * mr} Z`,
           fill: '#f97316', 'fill-opacity': '0.14',
           stroke: '#fb923c', 'stroke-opacity': '0.52',
           'stroke-width': 1.2 * sr, 'stroke-dasharray': `${4 * sr} ${3 * sr}`
         }));
-        const rings = state.viewMode === 'spread' ? [20, 30, 40, 60] : [20, 30, 40, 60, 80];
+        const allRings = state.viewMode === 'spread' ? [20, 30, 40, 60] : [20, 30, 40, 60, 80];
+        const rings = allRings.filter(yds => state.viewMode === 'full' || effMaxYd >= 900 || yds <= Math.max(40, effMaxYd + 10));
         rings.forEach(yds => {
           const r = yds * PX_PER_YD;
+          const isCap = effMaxYd < 900 && Math.abs(yds - effMaxYd) <= 2;
           G['layer-ranges'].appendChild(el('circle', {
             cx: bx, cy: by, r, fill: 'none',
-            stroke: yds <= 40 ? '#f8fafc' : '#cbd5e1',
-            'stroke-opacity': (yds === 30 || yds === 40) ? '0.56' : '0.32',
-            'stroke-width': (yds === 40 ? 1.35 : 1) * sr,
+            stroke: isCap ? '#38bdf8' : (yds <= 40 ? '#f8fafc' : '#cbd5e1'),
+            'stroke-opacity': isCap ? '0.78' : ((yds === 30 || yds === 40) ? '0.56' : '0.32'),
+            'stroke-width': (isCap ? 1.55 : (yds === 40 ? 1.35 : 1)) * sr,
             'stroke-dasharray': `${4 * sr} ${4 * sr}`
           }));
           const baseAng = { 20: -125, 30: -132, 40: -138, 60: 112, 80: 106 }[yds];
@@ -2543,29 +3058,37 @@
             G['layer-top-labels'].appendChild(el('text', {
               x: lx, y: ly,
               'text-anchor': 'middle', 'dominant-baseline': 'middle',
-              fill: '#f8fafc', 'font-size': 12 * sr, 'font-weight': '700',
+              fill: isCap ? '#7dd3fc' : '#f8fafc', 'font-size': 12 * sr, 'font-weight': '700',
               'paint-order': 'stroke', stroke: '#0f172a', 'stroke-width': 3.2 * sr
             }, `${yds}y`));
           }
         });
       }
 
-      // Kill Hole Oval + Upright Label
+      // Kill Hole Oval + Upright Label (scaled to Max Dist & kept on water if Water Guard is ON!)
       const kh = sc.killHole;
-      const khDisp = toDisplayPt(kh.x, kh.y, sc);
+      let khDisp = toScaledDisp(kh.x, kh.y);
+      if (waterReady && state.waterGuard && !isWaterSvg(mask, khDisp.x, khDisp.y, bc, PX_PER_YD, false)) {
+        const khNudged = nudgeSvgPointToWater(khDisp, bc, PX_PER_YD, mask, effMaxYd, fetchInfo.entryYd, null, true);
+        if (khNudged.onWater) khDisp = { x: khNudged.x, y: khNudged.y };
+      }
+      const khRx = kh.rx * distRatio;
+      const khRy = kh.ry * distRatio;
       G['layer-kill-oval'].appendChild(el('ellipse', {
-        cx: khDisp.x, cy: khDisp.y, rx: kh.rx, ry: kh.ry,
+        cx: khDisp.x, cy: khDisp.y, rx: khRx, ry: khRy,
         transform: `rotate(${kh.rot + rotDelta} ${khDisp.x} ${khDisp.y})`,
         fill: '#4ade80', 'fill-opacity': '0.20',
         stroke: '#4ade80', 'stroke-width': 1.9 * sr,
         'stroke-dasharray': `${5 * sr} ${3.5 * sr}`
       }));
-      const lblY = khDisp.y >= bc.y ? (khDisp.y + Math.max(kh.rx, kh.ry) * 0.85 + 11 * sr) : (khDisp.y - Math.max(kh.rx, kh.ry) * 0.85 - 5 * sr);
+      const khYds = Math.round(Math.hypot(khDisp.x - bc.x, khDisp.y - bc.y) / PX_PER_YD);
+      const khLbl = effMaxYd < presetMaxYd - 2 ? `Kill Pocket (~${khYds}y)` : kh.label;
+      const lblY = khDisp.y >= bc.y ? (khDisp.y + Math.max(khRx, khRy) * 0.85 + 11 * sr) : (khDisp.y - Math.max(khRx, khRy) * 0.85 - 5 * sr);
       G['layer-top-labels'].appendChild(el('text', {
         x: khDisp.x, y: lblY, 'text-anchor': 'middle',
         fill: '#bbf7d0', 'font-size': 12.5 * sr, 'font-weight': '700',
         'paint-order': 'stroke', stroke: '#052e16', 'stroke-width': 3.5 * sr
-      }, kh.label));
+      }, khLbl));
 
       // Nearby Official TWRA Blind Markers (helpful for blind orientation & 200-yd spacing!)
       if (state.satMode) {
@@ -2640,10 +3163,9 @@
         }, 'Sunrise (ESE)'));
       }
 
-      // Flight Paths (shifted + rotated to blind facing)
+      // Flight Paths (scaled to Max Dist + rotated to blind facing)
       if (state.layers.flights) {
         sc.flights.forEach(dStr => {
-          // First translate flight path from preset blind to bc, then rotate by rotDelta
           const tokens = dStr.match(/[A-Za-z]|-?\d*\.?\d+/g);
           let trans = '';
           if (tokens) {
@@ -2653,7 +3175,7 @@
               const cmd = tokens[i++];
               out.push(cmd);
               while (i < tokens.length && !/^[A-Za-z]$/.test(tokens[i])) {
-                const p = toDisplayPt(Number(tokens[i++]), Number(tokens[i++]), sc);
+                const p = toScaledDisp(Number(tokens[i++]), Number(tokens[i++]));
                 out.push(p.x.toFixed(1), p.y.toFixed(1));
               }
             }
@@ -2667,8 +3189,81 @@
         });
       }
 
-      // Compute display positions for all decoys
-      const dispDecoys = decoys.map(d => ({ ...d, dp: toDisplayPt(d.x, d.y, sc) }));
+      // Compute display positions for all decoys (with Max Distance scaling + USGS NHD Water Guard!)
+      const placedWaterPts = [];
+      let landCount = 0;
+      let nudgedCount = 0;
+      let actualMaxYd = 0;
+      const dispDecoys = decoys.map((d, idx) => {
+        let dp;
+        if (isCustom) {
+          dp = toDisplayPt(d.x, d.y, sc);
+          // Respect explicit numeric Max Dist cap even on custom spreads (except decoy currently being dragged)
+          const explicitMax = (state.spot.maxDistYd && state.spot.maxDistYd !== 'auto') ? Number(state.spot.maxDistYd) : 0;
+          if (explicitMax > 0 && idx !== state.draggingIdx) {
+            const rPx = Math.hypot(dp.x - bc.x, dp.y - bc.y);
+            const maxPx = explicitMax * PX_PER_YD;
+            if (rPx > maxPx) {
+              const k = maxPx / rPx;
+              dp = { x: bc.x + (dp.x - bc.x) * k, y: bc.y + (dp.y - bc.y) * k };
+            }
+          }
+        } else {
+          dp = toScaledDisp(d.x, d.y);
+        }
+
+        let onWater = true;
+        let nudged = false;
+        if (waterReady) {
+          const shouldGuard = state.waterGuard && !isCustom && idx !== state.draggingIdx;
+          if (shouldGuard) {
+            const res = nudgeSvgPointToWater(dp, bc, PX_PER_YD, mask, effMaxYd, fetchInfo.entryYd, placedWaterPts, true);
+            dp = { x: res.x, y: res.y };
+            onWater = res.onWater;
+            nudged = res.nudged;
+          } else {
+            onWater = isWaterSvg(mask, dp.x, dp.y, bc, PX_PER_YD, false);
+          }
+        }
+        if (!onWater) landCount++;
+        if (nudged) nudgedCount++;
+        if (onWater) placedWaterPts.push(dp);
+        const rYd = Math.round(Math.hypot(dp.x - bc.x, dp.y - bc.y) / PX_PER_YD);
+        if (rYd > actualMaxYd) actualMaxYd = rYd;
+        return { ...d, dp, onWater, nudged };
+      });
+      lastRenderedDisp = dispDecoys;
+
+      // Update live Water Status readout strip (kept concise so it never clips on 412px mobile)
+      const stEl = document.getElementById('water-status');
+      const faceBtn = document.getElementById('btn-face-water');
+      if (stEl && state.satMode) {
+        stEl.classList.remove('ok', 'warn', 'bad');
+        if (faceBtn) faceBtn.classList.remove('alert');
+        if (!mask || mask.status === 'loading') {
+          stEl.textContent = '🌊 Checking water…';
+        } else if (!mask.ready) {
+          stEl.textContent = `🌊 Offline · max ${actualMaxYd}y`;
+        } else if (mask.isImpoundment) {
+          stEl.classList.add('warn');
+          stEl.textContent = `🌾 Flooded crop · max ${actualMaxYd}y`;
+        } else if (landCount > 0) {
+          stEl.classList.add(landCount >= 5 ? 'bad' : 'warn');
+          if (faceBtn) faceBtn.classList.add('alert');
+          if (fetchInfo.entryYd >= effMaxYd - 2 && effMaxYd < 900) {
+            stEl.textContent = `⚠ Pin ${fetchInfo.entryYd}y inland — move to shore`;
+          } else {
+            stEl.textContent = state.waterGuard
+              ? `⚠ ${landCount} on land — tap Face Water`
+              : `⚠ ${landCount} on shore · tap Water: ON`;
+          }
+        } else {
+          stEl.classList.add('ok');
+          stEl.textContent = nudgedCount > 0
+            ? `🌊 ${dispDecoys.length}/${dispDecoys.length} water (${nudgedCount} fit) · ${actualMaxYd}y`
+            : `🌊 ${dispDecoys.length}/${dispDecoys.length} on water · max ${actualMaxYd}y`;
+        }
+      }
 
       // Dynamic Diver Long-Line Mainline Cords
       const groups = {};
@@ -2708,6 +3303,9 @@
           transform: `translate(${d.dp.x.toFixed(1)},${d.dp.y.toFixed(1)}) rotate(${(faceWind + (d.jitter || 0)).toFixed(1)}) scale(${ds})`
         });
         g.appendChild(el('circle', { cx: 0, cy: 0, r: 9.5, fill: 'transparent' }));
+        if (!d.onWater) {
+          g.appendChild(el('circle', { cx: 0, cy: 0, r: 6.8, fill: 'rgba(239,68,68,0.22)', stroke: '#ef4444', 'stroke-width': 1.4, 'stroke-dasharray': '2.5 2' }));
+        }
         if (d.type === 'motion') {
           g.appendChild(el('circle', { cx: 0, cy: 0, r: 5, fill: 'none', stroke: '#22d3ee', 'stroke-width': 1.3, class: 'motion-ripple' }));
           g.appendChild(el('circle', { cx: 0, cy: 0, r: 5, fill: 'none', stroke: '#22d3ee', 'stroke-width': 1, class: 'motion-ripple-2' }));
@@ -3093,6 +3691,15 @@
     }, { passive: false });
 
     // ==================== MAIN SVG EDIT / DRAG POINTER EVENTS ====================
+    function dragWaterTag(dispX, dispY) {
+      if (!state.satMode) return '';
+      const mask = getActiveWaterMask();
+      if (!mask || !mask.ready || mask.isImpoundment) return '';
+      const bc = getBlindCenter(getSc());
+      const ok = isWaterSvg(mask, dispX, dispY, bc, getMode().pxPerYd, false);
+      return ok ? ' · 🌊 Water' : ' · ⚠ On Land';
+    }
+
     svgEl.addEventListener('pointerdown', (e) => {
       if (!state.editMode) return;
       const sc = getSc();
@@ -3113,7 +3720,7 @@
         ensureEditableDecoys();
         state.draggingIdx = Number(decoyNode.getAttribute('data-idx'));
         svgEl.setPointerCapture(e.pointerId);
-        document.getElementById('drag-readout').textContent = `Moving decoy · ${yardsFromBlind(ptSvg.x, ptSvg.y)} yds from blind`;
+        document.getElementById('drag-readout').textContent = `Moving decoy · ${yardsFromBlind(ptSvg.x, ptSvg.y)} yds${dragWaterTag(ptSvg.x, ptSvg.y)}`;
         return;
       }
 
@@ -3122,7 +3729,7 @@
         const loc = fromDisplayPt(ptSvg.x, ptSvg.y, sc);
         list.push({ x: loc.x, y: loc.y, type: state.brush, jitter: (Math.random() - 0.5) * 20 });
         renderSpreads();
-        document.getElementById('drag-readout').textContent = `Placed ${state.brush} @ ${yardsFromBlind(ptSvg.x, ptSvg.y)} yds (${list.length} total)`;
+        document.getElementById('drag-readout').textContent = `Placed ${state.brush} @ ${yardsFromBlind(ptSvg.x, ptSvg.y)} yds${dragWaterTag(ptSvg.x, ptSvg.y)} (${list.length} total)`;
       }
     });
 
@@ -3135,7 +3742,7 @@
       const loc = fromDisplayPt(ptSvg.x, ptSvg.y, sc);
       list[state.draggingIdx].x = loc.x;
       list[state.draggingIdx].y = loc.y;
-      document.getElementById('drag-readout').textContent = `Moving decoy · ${yardsFromBlind(ptSvg.x, ptSvg.y)} yds from blind`;
+      document.getElementById('drag-readout').textContent = `Moving decoy · ${yardsFromBlind(ptSvg.x, ptSvg.y)} yds${dragWaterTag(ptSvg.x, ptSvg.y)}`;
       drawMap();
     });
 
@@ -3297,6 +3904,8 @@
       q.set('lat', state.spot.lat.toFixed(5));
       q.set('lon', state.spot.lon.toFixed(5));
       q.set('f', String(Math.round(state.spot.facingDeg)));
+      if (state.spot.maxDistYd !== undefined && state.spot.maxDistYd !== 'auto') q.set('md', String(state.spot.maxDistYd));
+      if (!state.waterGuard) q.set('wg', '0');
       if (state.spot.name) q.set('n', state.spot.name);
       if (custom) {
         const encoded = custom.map(d => {
@@ -3465,15 +4074,69 @@
       renderSpreads();
     });
     document.getElementById('btn-rot-left').addEventListener('click', () => {
+      state.autoOrientPending = false;
       state.spot.facingDeg = (state.spot.facingDeg - 15 + 360) % 360;
       updateSpotBar();
       renderSpreads();
     });
     document.getElementById('btn-rot-right').addEventListener('click', () => {
+      state.autoOrientPending = false;
       state.spot.facingDeg = (state.spot.facingDeg + 15) % 360;
       updateSpotBar();
       renderSpreads();
     });
+
+    // Max Distance Preset Buttons (Auto, 20y, 30y, 40y, 60y, Full)
+    document.querySelectorAll('.dist-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const val = btn.dataset.md;
+        state.spot.maxDistYd = val === 'auto' ? 'auto' : Number(val);
+        updateSpotBar();
+        renderSpreads();
+        const msg = val === 'auto'
+          ? 'Max Dist: Auto-fit to open water'
+          : (val === '0' ? 'Max Dist: Full spread reach' : `Spread capped inside ${val} yds`);
+        showToast(msg);
+      });
+    });
+
+    // Water Guard Toggle (Keep decoys on open water & off shore)
+    document.getElementById('btn-water-guard').addEventListener('click', () => {
+      state.waterGuard = !state.waterGuard;
+      updateWaterControlsUI();
+      renderSpreads();
+      showToast(state.waterGuard ? '🌊 Water Guard ON — keeping decoys off land' : 'Water Guard OFF — raw spread positions');
+    });
+
+    // 1-Tap Face Open Water Button
+    document.getElementById('btn-face-water').addEventListener('click', () => {
+      const mask = ensureWaterMask();
+      if (!mask || mask.status === 'loading') {
+        state.autoOrientPending = true;
+        showToast('Checking shoreline water…');
+        return;
+      }
+      if (!mask.ready) {
+        showToast('Water map offline — use −15° / +15° to rotate');
+        return;
+      }
+      if (mask.isImpoundment) {
+        showToast('Seasonal flooded crop — rotate manually with −15° / +15°');
+        return;
+      }
+      const best = findBestWaterFacing(mask);
+      if (!best || best.fetchYd < 12) {
+        showToast('No open water nearby — drop pin closer to shoreline');
+        return;
+      }
+      state.autoOrientPending = false;
+      state.spot.facingDeg = best.bestDeg;
+      updateSpotBar();
+      renderSpreads();
+      applyWindMatch((state.spot.facingDeg + 180) % 360, 12, null);
+      showToast(`🌊 Faced open water: ${degToCompass(best.bestDeg)} (${best.bestDeg}°) · ${best.fetchYd}y`);
+    });
+
     document.getElementById('btn-zoom-in').addEventListener('click', () => {
       picker.z = Math.min(18, picker.z + 1);
       renderPickerMap();
@@ -3496,14 +4159,21 @@
     document.getElementById('btn-save-spot').addEventListener('click', () => {
       const nm = document.getElementById('picker-spot-name').value.trim() || `OHL Spot (${picker.lat.toFixed(3)})`;
       const arr = loadSavedSpots().filter(s => s.name !== nm);
-      arr.unshift({ name: nm, lat: picker.lat, lon: picker.lon, facingDeg: picker.facingDeg });
+      arr.unshift({ name: nm, lat: picker.lat, lon: picker.lon, facingDeg: picker.facingDeg, maxDistYd: state.spot.maxDistYd });
       saveSpots(arr);
       renderJumpStrip();
       showToast(`Saved "${nm}"`);
     });
     document.getElementById('btn-apply-spot').addEventListener('click', () => {
       const nm = document.getElementById('picker-spot-name').value.trim() || `OHL (${picker.lat.toFixed(3)}, ${picker.lon.toFixed(3)})`;
-      state.spot = { name: nm, lat: picker.lat, lon: picker.lon, facingDeg: picker.facingDeg };
+      state.autoOrientPending = false;
+      state.spot = {
+        name: nm,
+        lat: picker.lat,
+        lon: picker.lon,
+        facingDeg: picker.facingDeg,
+        maxDistYd: state.spot.maxDistYd !== undefined ? state.spot.maxDistYd : 'auto'
+      };
       state.satMode = true;
       closeSpotPicker();
       updateSpotBar();
@@ -3653,11 +4323,13 @@
     function selectTwraBlind(b) {
       if (!b) return;
       state.activeBlindId = b.id;
+      state.autoOrientPending = true;
       state.spot = {
         name: `TWRA ${b.label}`,
         lat: b.lat,
         lon: b.lon,
-        facingDeg: state.spot.facingDeg || 90
+        facingDeg: state.spot.facingDeg || 90,
+        maxDistYd: state.spot.maxDistYd !== undefined ? state.spot.maxDistYd : 'auto'
       };
       state.satMode = true;
       document.getElementById('twra-search').value = `#${b.n} (Unit ${b.u})`;
