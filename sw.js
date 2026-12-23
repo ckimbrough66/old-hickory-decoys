@@ -1,4 +1,4 @@
-const CACHE_NAME = 'old-hickory-v6';
+const CACHE_NAME = 'old-hickory-v7';
 const TILE_CACHE = 'old-hickory-tiles-v1';
 const ASSETS = [
   './',

@@ -911,9 +911,38 @@
     }
     .idea-actions {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: 1fr 1fr 1fr;
       gap: 6px;
       margin-top: 7px;
+    }
+    .idea-status-msg {
+      display: none;
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      font-size: 11.5px;
+      font-weight: 700;
+      line-height: 1.4;
+    }
+    .idea-status-msg.show { display: block; }
+    .idea-status-msg.ok {
+      background: rgba(34, 197, 94, 0.14);
+      border: 1px solid rgba(34, 197, 94, 0.45);
+      color: #86efac;
+    }
+    .idea-status-msg.warn {
+      background: rgba(249, 115, 22, 0.14);
+      border: 1px solid rgba(249, 115, 22, 0.45);
+      color: #fed7aa;
+    }
+    .idea-sent-tag {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 999px;
+      margin-left: 5px;
+      background: rgba(34, 197, 94, 0.15);
+      color: #86efac;
     }
     .idea-gh-link {
       display: block;
@@ -1742,7 +1771,7 @@
         <div class="card card-pad">
           <div class="sec-kicker">Help Improve Old Hickory App</div>
           <h2 class="sec-title">Suggestions &amp; Feature Ideas</h2>
-          <p class="sec-summary">Spot a bug, want a boat ramp, blind note, or new spread tweak? Jot it down in the blind offline or send it straight back via text/iMessage.</p>
+          <p class="sec-summary">Spot a bug, want a boat ramp, blind note, or new spread tweak? Tap send to email your idea straight in — or save it offline in the blind.</p>
 
           <div id="idea-cats" class="idea-cats">
             <button type="button" class="idea-cat-btn active" data-cat="Map / Spots">Map / Spots</button>
@@ -1767,21 +1796,26 @@
             <span>Attach current OHL spot &amp; spread details</span>
           </label>
 
-          <button id="btn-send-idea" type="button" class="btn-primary">📤 Text / Share Suggestion</button>
+          <button id="btn-email-idea" type="button" class="btn-primary">📧 Send Suggestion (1-Tap Email)</button>
+          <div id="idea-send-status" class="idea-status-msg"></div>
           <div class="idea-actions">
-            <button id="btn-save-idea" type="button" class="btn-secondary">💾 Save Offline</button>
-            <button id="btn-copy-idea" type="button" class="btn-secondary">📋 Copy Text</button>
+            <button id="btn-send-idea" type="button" class="btn-secondary">📤 Text</button>
+            <button id="btn-save-idea" type="button" class="btn-secondary">💾 Save</button>
+            <button id="btn-copy-idea" type="button" class="btn-secondary">📋 Copy</button>
           </div>
           <a id="link-gh-issue" class="idea-gh-link" href="https://github.com/ckimbrough66/old-hickory-decoys/issues/new" target="_blank" rel="noopener noreferrer">🐙 Or post directly on GitHub Issues</a>
         </div>
 
         <div class="card card-pad">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;">
             <div>
               <div class="sec-kicker">Saved Locally on Phone</div>
               <h2 class="sec-title" style="margin-bottom:0;">Your Saved Ideas</h2>
             </div>
-            <button id="btn-share-all-ideas" type="button" class="pill-btn" style="display:none;color:var(--sky);border-color:rgba(56,189,248,0.45);">Share All</button>
+            <div style="display:flex;gap:5px;align-items:center;">
+              <button id="btn-email-all-ideas" type="button" class="pill-btn" style="display:none;color:var(--ok);border-color:rgba(34,197,94,0.45);">Email All</button>
+              <button id="btn-share-all-ideas" type="button" class="pill-btn" style="display:none;color:var(--sky);border-color:rgba(56,189,248,0.45);">Text All</button>
+            </div>
           </div>
           <div id="idea-list"></div>
         </div>
@@ -4581,6 +4615,8 @@
 
     // ==================== APP SUGGESTIONS & IDEAS LOGIC ====================
     let ideaCat = 'Map / Spots';
+    const IDEA_EMAIL_TO = 'ckimbrough66+OHL@gmail.com';
+    const IDEA_EMAIL_ENDPOINT = `https://formsubmit.co/ajax/${IDEA_EMAIL_TO}`;
     const IDEA_REPO_NEW_ISSUE = 'https://github.com/ckimbrough66/old-hickory-decoys/issues/new';
 
     function loadIdeas() {
@@ -4588,6 +4624,13 @@
     }
     function saveIdeas(arr) {
       try { localStorage.setItem('oldhickory_ideas', JSON.stringify(arr.slice(0, 50))); } catch {}
+    }
+
+    function showIdeaStatus(msg, isOk = true) {
+      const box = document.getElementById('idea-send-status');
+      if (!box) return;
+      box.textContent = msg;
+      box.className = `idea-status-msg show ${isOk ? 'ok' : 'warn'}`;
     }
 
     function buildIdeaEntryFromForm() {
@@ -4604,7 +4647,8 @@
         cat: ideaCat,
         author,
         text,
-        spotCtx
+        spotCtx,
+        emailed: false
       };
     }
 
@@ -4648,25 +4692,99 @@
 
     function addIdeaToLocalStorage(item) {
       const arr = loadIdeas();
-      // Avoid duplicate back-to-back saves of the exact same text
       if (!arr.length || arr[0].text !== item.text || arr[0].cat !== item.cat) {
         arr.unshift(item);
+        saveIdeas(arr);
+      } else if (item.emailed && !arr[0].emailed) {
+        arr[0].emailed = true;
         saveIdeas(arr);
       }
       if (item.author) {
         try { localStorage.setItem('oldhickory_idea_author', item.author); } catch {}
       }
       renderIdeas();
+      return arr;
+    }
+
+    function markIdeaEmailed(itemId) {
+      const arr = loadIdeas();
+      const hit = arr.find(x => x.id === itemId);
+      if (hit) {
+        hit.emailed = true;
+        saveIdeas(arr);
+        renderIdeas();
+      }
+    }
+
+    async function sendIdeaEmailPayload(subject, category, fromName, suggestionText, contextText) {
+      const payload = {
+        _subject: subject,
+        _template: 'table',
+        _captcha: 'false',
+        Category: category,
+        From: fromName || 'Hunting Buddy (Anonymous)',
+        Suggestion: suggestionText,
+        Spot_Context: contextText || 'Not attached',
+        App: 'Old Hickory Lake v1.6'
+      };
+      const resp = await fetch(IDEA_EMAIL_ENDPOINT, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify(payload)
+      });
+      const data = await resp.json().catch(() => ({}));
+      const msg = String(data.message || '');
+      const ok = resp.ok && (data.success === true || data.success === 'true');
+      const needsActivation = /activat/i.test(msg);
+      return { ok, needsActivation, msg };
+    }
+
+    async function sendSingleIdeaEmail(item, triggerBtn = null) {
+      const prevTxt = triggerBtn ? triggerBtn.textContent : '';
+      if (triggerBtn) {
+        triggerBtn.disabled = true;
+        triggerBtn.textContent = 'Sending…';
+      }
+      try {
+        const subject = `OHL Suggestion (${item.cat})${item.author ? ' — ' + item.author : ''}`;
+        const res = await sendIdeaEmailPayload(subject, item.cat, item.author, item.text, item.spotCtx);
+        if (res.ok) {
+          markIdeaEmailed(item.id);
+          showIdeaStatus('✓ Emailed straight to Chris! Saved a copy below too.', true);
+          showToast('✓ Suggestion emailed!');
+          return true;
+        }
+        if (res.needsActivation) {
+          showIdeaStatus(`1-time setup: An activation email was just sent to ${IDEA_EMAIL_TO}. Click "Activate Form" in that email once and tap Email below to resend!`, false);
+          showToast('Check email for 1-time Activate link');
+          return false;
+        }
+        throw new Error(res.msg || 'Email failed');
+      } catch {
+        showIdeaStatus('No signal right now — saved safely on your phone below. Tap Email when back at the ramp!', false);
+        showToast('Saved offline — tap Email when back on signal');
+        return false;
+      } finally {
+        if (triggerBtn) {
+          triggerBtn.disabled = false;
+          triggerBtn.textContent = prevTxt;
+        }
+      }
     }
 
     function renderIdeas() {
       const wrap = document.getElementById('idea-list');
       const shareAllBtn = document.getElementById('btn-share-all-ideas');
+      const emailAllBtn = document.getElementById('btn-email-all-ideas');
       const list = loadIdeas();
       wrap.innerHTML = '';
       if (shareAllBtn) shareAllBtn.style.display = list.length ? 'inline-block' : 'none';
+      if (emailAllBtn) emailAllBtn.style.display = list.length ? 'inline-block' : 'none';
       if (!list.length) {
-        wrap.innerHTML = '<p style="font-size:12px;color:var(--muted);margin:8px 0 0;">No saved ideas yet. Jot notes offline in the blind or share them straight back to the group.</p>';
+        wrap.innerHTML = '<p style="font-size:12px;color:var(--muted);margin:8px 0 0;">No saved ideas yet. Send directly above or jot notes offline in the blind.</p>';
         return;
       }
       list.forEach((it, idx) => {
@@ -4679,17 +4797,30 @@
         const badge = document.createElement('span');
         badge.className = 'idea-cat-tag';
         badge.textContent = it.cat || 'Idea';
+        left.appendChild(badge);
+        if (it.emailed) {
+          const sent = document.createElement('span');
+          sent.className = 'idea-sent-tag';
+          sent.textContent = '✓ Emailed';
+          left.appendChild(sent);
+        }
         const meta = document.createElement('span');
         meta.style.cssText = 'color:var(--muted);font-size:11px;margin-left:6px;font-weight:700;';
         meta.textContent = `${it.date}${it.author ? ' · ' + it.author : ''}`;
-        left.append(badge, meta);
+        left.appendChild(meta);
 
         const btns = document.createElement('div');
         btns.className = 'idea-item-btns';
+        const emailB = document.createElement('button');
+        emailB.type = 'button';
+        emailB.className = 'idea-mini-btn';
+        emailB.style.color = 'var(--ok)';
+        emailB.textContent = it.emailed ? 'Resend' : 'Email';
+        emailB.addEventListener('click', () => sendSingleIdeaEmail(it, emailB));
         const shareB = document.createElement('button');
         shareB.type = 'button';
         shareB.className = 'idea-mini-btn';
-        shareB.textContent = 'Share';
+        shareB.textContent = 'Text';
         shareB.addEventListener('click', () => {
           shareIdeaText(`OHL Suggestion (${it.cat})`, formatIdeaMessage(it));
         });
@@ -4703,7 +4834,7 @@
           saveIdeas(arr);
           renderIdeas();
         });
-        btns.append(shareB, delB);
+        btns.append(emailB, shareB, delB);
         head.append(left, btns);
 
         const body = document.createElement('div');
@@ -4734,6 +4865,19 @@
       document.getElementById(id).addEventListener('change', updateGithubIssueHref);
     });
 
+    document.getElementById('btn-email-idea').addEventListener('click', async () => {
+      const item = buildIdeaEntryFromForm();
+      if (!item.text) {
+        showToast('Type your suggestion first');
+        document.getElementById('idea-text').focus();
+        return;
+      }
+      addIdeaToLocalStorage(item);
+      document.getElementById('idea-text').value = '';
+      updateGithubIssueHref();
+      await sendSingleIdeaEmail(item, document.getElementById('btn-email-idea'));
+    });
+
     document.getElementById('btn-save-idea').addEventListener('click', () => {
       const item = buildIdeaEntryFromForm();
       if (!item.text) {
@@ -4744,6 +4888,7 @@
       addIdeaToLocalStorage(item);
       document.getElementById('idea-text').value = '';
       updateGithubIssueHref();
+      showIdeaStatus('Saved offline on your phone — tap Email anytime when you have signal.', true);
       showToast('Idea saved offline on phone!');
     });
 
@@ -4774,6 +4919,43 @@
         showToast('Suggestion copied — paste into text!');
       } catch {
         prompt('Copy & text this suggestion:', body);
+      }
+    });
+
+    document.getElementById('btn-email-all-ideas').addEventListener('click', async () => {
+      const list = loadIdeas();
+      if (!list.length) return;
+      const btn = document.getElementById('btn-email-all-ideas');
+      btn.disabled = true;
+      btn.textContent = 'Sending…';
+      try {
+        const joined = list.map((it, i) =>
+          `${i + 1}. [${it.cat}] ${it.text}${it.author ? ' — ' + it.author : ''}${it.spotCtx ? ' (' + it.spotCtx + ')' : ''}`
+        ).join('\n\n');
+        const res = await sendIdeaEmailPayload(
+          `OHL Batch Suggestions (${list.length})`,
+          'Batch',
+          list[0].author || '',
+          joined,
+          `${list.length} saved notes`
+        );
+        if (res.ok) {
+          const updated = list.map(x => ({ ...x, emailed: true }));
+          saveIdeas(updated);
+          renderIdeas();
+          showIdeaStatus(`✓ All ${list.length} saved suggestions emailed!`, true);
+          showToast(`✓ Emailed all ${list.length} ideas!`);
+        } else if (res.needsActivation) {
+          showIdeaStatus(`1-time setup: Click "Activate Form" in the email sent to ${IDEA_EMAIL_TO}, then tap Email All again!`, false);
+        } else {
+          throw new Error('Failed');
+        }
+      } catch {
+        showIdeaStatus('No signal — saved notes stay on your phone until back at the ramp.', false);
+        showToast('Offline — try Email All when on signal');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Email All';
       }
     });
 
