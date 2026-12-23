@@ -855,10 +855,121 @@
     }
     .install-tip strong { color: var(--text); }
 
+    /* Suggestions / Ideas Tab & Callout */
+    .suggest-callout {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px dashed rgba(56, 189, 248, 0.42);
+      margin-top: 10px;
+      cursor: pointer;
+    }
+    .suggest-callout-txt {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+    .suggest-callout-txt strong { color: var(--sky); }
+    .idea-cats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-bottom: 10px;
+    }
+    .idea-cat-btn {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .idea-cat-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--sky);
+    }
+    .idea-check-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-bottom: 10px;
+      cursor: pointer;
+    }
+    .idea-check-row input {
+      width: 15px;
+      height: 15px;
+      accent-color: var(--accent);
+    }
+    .idea-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-top: 7px;
+    }
+    .idea-gh-link {
+      display: block;
+      text-align: center;
+      margin-top: 9px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--sky);
+      text-decoration: none;
+      padding: 6px;
+      border-radius: 8px;
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      background: rgba(56, 189, 248, 0.06);
+    }
+    .idea-item {
+      padding: 10px;
+      border-radius: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      margin-top: 8px;
+      font-size: 12px;
+    }
+    .idea-item-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+    .idea-cat-tag {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--sky);
+    }
+    .idea-item-btns {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .idea-mini-btn {
+      background: none;
+      border: none;
+      color: var(--sky);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 0;
+    }
+
     /* Bottom Navigation */
     .bottom-nav {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       background: var(--surface);
       border-top: 1px solid var(--border);
       flex-shrink: 0;
@@ -867,8 +978,8 @@
       border: none;
       background: transparent;
       color: var(--muted);
-      padding: 9px 6px 10px;
-      font-size: 11px;
+      padding: 9px 4px 10px;
+      font-size: 10.5px;
       font-weight: 700;
       display: flex;
       flex-direction: column;
@@ -1510,6 +1621,14 @@
             <span id="det-sun"></span>
           </div>
         </div>
+
+        <div id="btn-jump-ideas" class="suggest-callout" role="button" tabindex="0">
+          <div class="suggest-callout-txt">
+            <strong>💡 Got an idea or spot a bug?</strong><br/>
+            Send an Old Hickory app suggestion back to the group.
+          </div>
+          <span class="pill-btn" style="color:var(--sky);border-color:rgba(56,189,248,0.45);white-space:nowrap;flex-shrink:0;">Suggest →</span>
+        </div>
       </section>
 
       <!-- TAB 2: WIND MATCHER & LIVE COMPASS -->
@@ -1617,6 +1736,56 @@
           <div id="log-entries"></div>
         </div>
       </section>
+
+      <!-- TAB 4: APP IMPROVEMENT SUGGESTIONS & IDEAS -->
+      <section id="tab-ideas" class="tab-pane">
+        <div class="card card-pad">
+          <div class="sec-kicker">Help Improve Old Hickory App</div>
+          <h2 class="sec-title">Suggestions &amp; Feature Ideas</h2>
+          <p class="sec-summary">Spot a bug, want a boat ramp, blind note, or new spread tweak? Jot it down in the blind offline or send it straight back via text/iMessage.</p>
+
+          <div id="idea-cats" class="idea-cats">
+            <button type="button" class="idea-cat-btn active" data-cat="Map / Spots">Map / Spots</button>
+            <button type="button" class="idea-cat-btn" data-cat="Spreads">Spreads</button>
+            <button type="button" class="idea-cat-btn" data-cat="TWRA Blinds">TWRA Blinds</button>
+            <button type="button" class="idea-cat-btn" data-cat="Wind / Weather">Wind / Weather</button>
+            <button type="button" class="idea-cat-btn" data-cat="Bug / Fix">Bug / Fix</button>
+            <button type="button" class="idea-cat-btn" data-cat="Other">Other</button>
+          </div>
+
+          <div class="field" style="margin-bottom:8px;">
+            <label for="idea-author">Your Name (optional)</label>
+            <input id="idea-author" type="text" placeholder="e.g. Chris, Jake, Matt…" />
+          </div>
+          <div class="field" style="margin-bottom:8px;">
+            <label for="idea-text">Suggestion / Improvement</label>
+            <textarea id="idea-text" rows="3" placeholder="e.g. Add TWRA boat ramps on the map, show 200-yd blind buffer ring, tweak cove spread…"></textarea>
+          </div>
+
+          <label class="idea-check-row">
+            <input id="idea-inc-spot" type="checkbox" checked />
+            <span>Attach current OHL spot &amp; spread details</span>
+          </label>
+
+          <button id="btn-send-idea" type="button" class="btn-primary">📤 Text / Share Suggestion</button>
+          <div class="idea-actions">
+            <button id="btn-save-idea" type="button" class="btn-secondary">💾 Save Offline</button>
+            <button id="btn-copy-idea" type="button" class="btn-secondary">📋 Copy Text</button>
+          </div>
+          <a id="link-gh-issue" class="idea-gh-link" href="https://github.com/ckimbrough66/old-hickory-decoys/issues/new" target="_blank" rel="noopener noreferrer">🐙 Or post directly on GitHub Issues</a>
+        </div>
+
+        <div class="card card-pad">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;">
+            <div>
+              <div class="sec-kicker">Saved Locally on Phone</div>
+              <h2 class="sec-title" style="margin-bottom:0;">Your Saved Ideas</h2>
+            </div>
+            <button id="btn-share-all-ideas" type="button" class="pill-btn" style="display:none;color:var(--sky);border-color:rgba(56,189,248,0.45);">Share All</button>
+          </div>
+          <div id="idea-list"></div>
+        </div>
+      </section>
     </main>
 
     <!-- Bottom Navigation -->
@@ -1632,6 +1801,10 @@
       <button class="nav-btn" data-tab="bag" type="button">
         <span class="nav-ico">🚤</span>
         <span>Bag &amp; Rules</span>
+      </button>
+      <button class="nav-btn" data-tab="ideas" type="button">
+        <span class="nav-ico">💡</span>
+        <span>Ideas</span>
       </button>
     </nav>
 
@@ -3941,6 +4114,8 @@
       document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
       document.getElementById(`tab-${tab}`).classList.add('active');
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      const cEl = document.querySelector('.content');
+      if (cEl) cEl.scrollTop = 0;
     }
 
     window.onAndroidBack = function() {
@@ -4404,13 +4579,226 @@
       renderPickerMap();
     });
 
+    // ==================== APP SUGGESTIONS & IDEAS LOGIC ====================
+    let ideaCat = 'Map / Spots';
+    const IDEA_REPO_NEW_ISSUE = 'https://github.com/ckimbrough66/old-hickory-decoys/issues/new';
+
+    function loadIdeas() {
+      try { return JSON.parse(localStorage.getItem('oldhickory_ideas') || '[]'); } catch { return []; }
+    }
+    function saveIdeas(arr) {
+      try { localStorage.setItem('oldhickory_ideas', JSON.stringify(arr.slice(0, 50))); } catch {}
+    }
+
+    function buildIdeaEntryFromForm() {
+      const text = document.getElementById('idea-text').value.trim();
+      const author = document.getElementById('idea-author').value.trim();
+      const incSpot = document.getElementById('idea-inc-spot').checked;
+      const sc = getSc();
+      const spotCtx = incSpot
+        ? `${getMode().name} · ${state.spot.name} (${state.spot.lat.toFixed(4)}, ${state.spot.lon.toFixed(4)}, Facing ${degToCompass(state.spot.facingDeg)}) · ${sc.short}`
+        : '';
+      return {
+        id: Date.now(),
+        date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
+        cat: ideaCat,
+        author,
+        text,
+        spotCtx
+      };
+    }
+
+    function formatIdeaMessage(item) {
+      const lines = [
+        `Old Hickory App Suggestion (${item.cat})`,
+        item.author ? `From: ${item.author}` : null,
+        ``,
+        item.text,
+        item.spotCtx ? `` : null,
+        item.spotCtx ? `Context: ${item.spotCtx}` : null
+      ].filter(v => v !== null);
+      return lines.join('\n');
+    }
+
+    function updateGithubIssueHref() {
+      const link = document.getElementById('link-gh-issue');
+      if (!link) return;
+      const item = buildIdeaEntryFromForm();
+      const title = `[OHL Suggestion · ${item.cat}] ${item.text ? item.text.slice(0, 54) : 'App improvement idea'}`;
+      const body = formatIdeaMessage({ ...item, text: item.text || '(Describe your Old Hickory app idea or bug here)' });
+      const q = new URLSearchParams({ title, body });
+      link.href = `${IDEA_REPO_NEW_ISSUE}?${q.toString()}`;
+    }
+
+    async function shareIdeaText(title, bodyText, toastMsg = 'Suggestion copied! Paste in text/iMessage') {
+      if (window.AndroidPit && window.AndroidPit.shareLink) {
+        window.AndroidPit.shareLink(title, bodyText);
+        return;
+      }
+      if (navigator.share) {
+        try { await navigator.share({ title, text: bodyText }); return; } catch {}
+      }
+      try {
+        await navigator.clipboard.writeText(bodyText);
+        showToast(toastMsg);
+      } catch {
+        prompt('Copy & text this suggestion:', bodyText);
+      }
+    }
+
+    function addIdeaToLocalStorage(item) {
+      const arr = loadIdeas();
+      // Avoid duplicate back-to-back saves of the exact same text
+      if (!arr.length || arr[0].text !== item.text || arr[0].cat !== item.cat) {
+        arr.unshift(item);
+        saveIdeas(arr);
+      }
+      if (item.author) {
+        try { localStorage.setItem('oldhickory_idea_author', item.author); } catch {}
+      }
+      renderIdeas();
+    }
+
+    function renderIdeas() {
+      const wrap = document.getElementById('idea-list');
+      const shareAllBtn = document.getElementById('btn-share-all-ideas');
+      const list = loadIdeas();
+      wrap.innerHTML = '';
+      if (shareAllBtn) shareAllBtn.style.display = list.length ? 'inline-block' : 'none';
+      if (!list.length) {
+        wrap.innerHTML = '<p style="font-size:12px;color:var(--muted);margin:8px 0 0;">No saved ideas yet. Jot notes offline in the blind or share them straight back to the group.</p>';
+        return;
+      }
+      list.forEach((it, idx) => {
+        const div = document.createElement('div');
+        div.className = 'idea-item';
+
+        const head = document.createElement('div');
+        head.className = 'idea-item-head';
+        const left = document.createElement('div');
+        const badge = document.createElement('span');
+        badge.className = 'idea-cat-tag';
+        badge.textContent = it.cat || 'Idea';
+        const meta = document.createElement('span');
+        meta.style.cssText = 'color:var(--muted);font-size:11px;margin-left:6px;font-weight:700;';
+        meta.textContent = `${it.date}${it.author ? ' · ' + it.author : ''}`;
+        left.append(badge, meta);
+
+        const btns = document.createElement('div');
+        btns.className = 'idea-item-btns';
+        const shareB = document.createElement('button');
+        shareB.type = 'button';
+        shareB.className = 'idea-mini-btn';
+        shareB.textContent = 'Share';
+        shareB.addEventListener('click', () => {
+          shareIdeaText(`OHL Suggestion (${it.cat})`, formatIdeaMessage(it));
+        });
+        const delB = document.createElement('button');
+        delB.type = 'button';
+        delB.className = 'log-del';
+        delB.textContent = 'Delete';
+        delB.addEventListener('click', () => {
+          const arr = loadIdeas();
+          arr.splice(idx, 1);
+          saveIdeas(arr);
+          renderIdeas();
+        });
+        btns.append(shareB, delB);
+        head.append(left, btns);
+
+        const body = document.createElement('div');
+        body.style.cssText = 'color:var(--text);line-height:1.4;white-space:pre-wrap;';
+        body.textContent = it.text;
+        div.append(head, body);
+
+        if (it.spotCtx) {
+          const ctxEl = document.createElement('div');
+          ctxEl.style.cssText = 'color:var(--muted);font-size:10.5px;margin-top:4px;';
+          ctxEl.textContent = it.spotCtx;
+          div.appendChild(ctxEl);
+        }
+        wrap.appendChild(div);
+      });
+    }
+
+    document.getElementById('btn-jump-ideas').addEventListener('click', () => switchTab('ideas'));
+    document.querySelectorAll('.idea-cat-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        ideaCat = btn.dataset.cat;
+        document.querySelectorAll('.idea-cat-btn').forEach(x => x.classList.toggle('active', x === btn));
+        updateGithubIssueHref();
+      });
+    });
+    ['idea-text', 'idea-author', 'idea-inc-spot'].forEach(id => {
+      document.getElementById(id).addEventListener('input', updateGithubIssueHref);
+      document.getElementById(id).addEventListener('change', updateGithubIssueHref);
+    });
+
+    document.getElementById('btn-save-idea').addEventListener('click', () => {
+      const item = buildIdeaEntryFromForm();
+      if (!item.text) {
+        showToast('Type an idea or bug note first');
+        document.getElementById('idea-text').focus();
+        return;
+      }
+      addIdeaToLocalStorage(item);
+      document.getElementById('idea-text').value = '';
+      updateGithubIssueHref();
+      showToast('Idea saved offline on phone!');
+    });
+
+    document.getElementById('btn-send-idea').addEventListener('click', () => {
+      const item = buildIdeaEntryFromForm();
+      if (!item.text) {
+        showToast('Type your suggestion first');
+        document.getElementById('idea-text').focus();
+        return;
+      }
+      addIdeaToLocalStorage(item);
+      const body = formatIdeaMessage(item);
+      document.getElementById('idea-text').value = '';
+      updateGithubIssueHref();
+      shareIdeaText(`Old Hickory Suggestion (${item.cat})`, body);
+    });
+
+    document.getElementById('btn-copy-idea').addEventListener('click', async () => {
+      const item = buildIdeaEntryFromForm();
+      if (!item.text) {
+        showToast('Type your suggestion first');
+        document.getElementById('idea-text').focus();
+        return;
+      }
+      const body = formatIdeaMessage(item);
+      try {
+        await navigator.clipboard.writeText(body);
+        showToast('Suggestion copied — paste into text!');
+      } catch {
+        prompt('Copy & text this suggestion:', body);
+      }
+    });
+
+    document.getElementById('btn-share-all-ideas').addEventListener('click', () => {
+      const list = loadIdeas();
+      if (!list.length) return;
+      const body = 'Old Hickory App Suggestions:\n\n' + list.map((it, i) =>
+        `${i + 1}. [${it.cat}] ${it.text}${it.author ? ' — ' + it.author : ''}${it.spotCtx ? ' (' + it.spotCtx + ')' : ''}`
+      ).join('\n');
+      shareIdeaText('Old Hickory App Suggestions', body, 'All suggestions copied!');
+    });
+
     populateTwraSelect();
 
     // Boot
+    try {
+      const savedAuthor = localStorage.getItem('oldhickory_idea_author');
+      if (savedAuthor) document.getElementById('idea-author').value = savedAuthor;
+    } catch {}
     loadFromHash();
     switchMode(state.modeId);
     renderBag();
     renderLogs();
+    renderIdeas();
+    updateGithubIssueHref();
     window.addEventListener('hashchange', () => {
       loadFromHash();
       switchMode(state.modeId);
