@@ -1381,7 +1381,112 @@
     }
     .blind-pin.t2 { background: rgba(22, 163, 74, 0.94); }
     .blind-pin.t3 { background: rgba(2, 132, 199, 0.94); }
+    .blind-pin.t4 { background: rgba(147, 51, 234, 0.92); }
     .blind-pin.t5 { background: rgba(202, 138, 4, 0.96); color: #0f172a; }
+
+    /* Statewide TN Picker Search & WMA Boundary Overlay */
+    .picker-search-bar {
+      position: relative;
+      padding: 6px 10px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+      z-index: 60;
+    }
+    .picker-search-input {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 7px 10px;
+      font-family: inherit;
+    }
+    .picker-search-input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    .picker-place-ac {
+      display: none;
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      top: calc(100% - 2px);
+      max-height: 240px;
+      overflow-y: auto;
+      background: var(--surface-2);
+      border: 1px solid rgba(56, 189, 248, 0.55);
+      border-radius: 10px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65);
+      z-index: 80;
+    }
+    .picker-place-ac.open { display: block; }
+    .picker-wma-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 6;
+    }
+    .picker-wma-pill {
+      position: absolute;
+      left: 10px;
+      bottom: 38px;
+      max-width: calc(100% - 70px);
+      padding: 4px 8px;
+      border-radius: 7px;
+      background: rgba(11, 20, 26, 0.86);
+      border: 1px solid rgba(74, 222, 128, 0.45);
+      color: #86efac;
+      font-size: 10.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      z-index: 15;
+      pointer-events: none;
+      display: none;
+    }
+    .picker-wma-pill.show { display: block; }
+    .picker-wma-pill.refuge {
+      border-color: rgba(248, 113, 113, 0.65);
+      color: #fca5a5;
+    }
+    .twra-area-select {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 9px;
+      font-family: inherit;
+    }
+    .wma-active-card {
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(34, 197, 94, 0.08);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      margin-bottom: 10px;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+    .wma-ereg-link {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: var(--sky);
+      font-size: 11.5px;
+      font-weight: 800;
+      text-decoration: none;
+    }
 
     @keyframes dashflow { to { stroke-dashoffset: -28; } }
     .flight-flow { animation: dashflow 1.4s linear infinite; }
@@ -1409,10 +1514,10 @@
       </div>
     </header>
 
-    <!-- Mode Swapper (Boat Blind <-> TWRA Lake Blind) -->
+    <!-- Mode Swapper (Boat / River Blind <-> TWRA / WMA Blind) -->
     <div class="mode-switcher">
-      <button id="btn-mode-boat" type="button" class="mode-btn active">🚤 Boat Blind (Shore)</button>
-      <button id="btn-mode-twra" type="button" class="mode-btn">🏠 TWRA Lake Blind</button>
+      <button id="btn-mode-boat" type="button" class="mode-btn active">🚤 Boat / River Blind</button>
+      <button id="btn-mode-twra" type="button" class="mode-btn">🏠 TWRA / WMA Blind</button>
     </div>
 
     <!-- Scrollable Main Content -->
@@ -1420,34 +1525,35 @@
       <!-- TAB 1: SPREADS -->
       <section id="tab-spreads" class="tab-pane active">
         <div id="shared-banner" class="shared-banner">
-          <span>Viewing shared Old Hickory spread</span>
+          <span>Viewing shared TN Waterfowl spread</span>
           <button id="btn-clear-shared" type="button" class="pill-btn" style="padding:3px 8px;">Reset</button>
         </div>
 
-        <!-- Pick Any Spot on Old Hickory Lake Bar -->
+        <!-- Pick Any Spot Across Tennessee Bar -->
         <div class="spot-bar">
           <div class="spot-info">
             <div id="spot-bar-name" class="spot-name">📍 Barton's Creek (Unit I)</div>
-            <div id="spot-bar-coords" class="spot-coords">36.3045, -86.3655 · Facing E (90°)</div>
+            <div id="spot-bar-coords" class="spot-coords">36.3049, -86.3623 · Facing E (90°)</div>
           </div>
           <div class="spot-actions">
             <button id="btn-sat-toggle" type="button" class="pill-btn active">Sat</button>
             <button id="btn-pick-spot" type="button" class="pick-spot-btn">📍 Pick Spot</button>
           </div>
         </div>
-        <!-- Official TWRA Old Hickory Blind Number Search & Dropdown (148 GPS Sites) -->
+        <!-- Official Statewide TN TWRA / Reelfoot Blind Search & Dropdown (766 GPS Sites) -->
         <div id="twra-finder" class="twra-finder">
           <div class="twra-finder-top">
-            <span class="sec-kicker" style="color:var(--orange);">🏠 TWRA Blind Locator (148 Official Sites)</span>
+            <span class="sec-kicker" style="color:var(--orange);">🏠 TN Blind Locator (766 Official Sites)</span>
             <div class="twra-unit-pills">
-              <button type="button" class="twra-unit-btn active" data-u="all">All</button>
-              <button type="button" class="twra-unit-btn" data-u="1">Unit 1</button>
-              <button type="button" class="twra-unit-btn" data-u="2">Unit 2</button>
+              <button type="button" class="twra-unit-btn active" data-u="Old Hickory">OHL</button>
+              <button type="button" class="twra-unit-btn" data-u="Reelfoot">Reelfoot</button>
+              <button type="button" class="twra-unit-btn" data-u="all">All TN</button>
             </div>
           </div>
+          <select id="twra-area-select" class="twra-area-select" aria-label="Filter by Lake or WMA"></select>
           <div class="twra-search-row">
             <div class="twra-search-wrap">
-              <input id="twra-search" class="twra-search-input" type="search" placeholder="🔍 Blind # (24, 42, A)…" autocomplete="off" />
+              <input id="twra-search" class="twra-search-input" type="search" placeholder="🔍 Blind # or WMA (24, R068, Camden)…" autocomplete="off" />
               <div id="twra-ac" class="twra-ac"></div>
             </div>
             <select id="twra-select" class="twra-select" aria-label="Select TWRA Blind Number"></select>
@@ -1711,14 +1817,14 @@
 
       <!-- TAB 3: BOAT BAG, TWRA RULES & HUNT LOG -->
       <section id="tab-bag" class="tab-pane">
+        <div id="wma-active-card" class="wma-active-card"></div>
+
         <div class="rules-card">
-          <div class="sec-kicker">TWRA Old Hickory WMA Quick Rules</div>
+          <div class="sec-kicker">Tennessee TWRA Waterfowl Quick Rules</div>
           <ul>
-            <li><strong>3:00 p.m. CST Cutoff:</strong> Legal shooting hours on Old Hickory WMA end at <strong>3:00 p.m. CST</strong> during Nov–Feb season (except last day of each segment).</li>
-            <li><strong>200-Yd Buffer:</strong> Boat &amp; temporary blinds must stay at least <strong>200 yards</strong> from permanent TWRA blinds and other hunting parties.</li>
-            <li><strong>Tier 4 Boat Sites:</strong> Hunt within <strong>25 ft</strong> of stake/GPS; remove boat, blind &amp; decoys daily. First party on site before legal shooting time has priority.</li>
-            <li><strong>Tier 2 Permanent Blinds:</strong> No access before <strong>4:00 a.m.</strong>; max <strong>8 adults</strong>; permittee must be present. Regular Nov–Feb WMA hunting from registered/staked sites only.</li>
-            <li><strong>Units:</strong> <strong>Unit I</strong> = Hwy 109 upstream to RM 267 (Barton's Creek, Canoe Branch, Bledsoe Creek, Lock 5 Refuge); <strong>Unit II</strong> = Hwy 109 down to Old Hickory Dam (Station Camp, Drakes Creek, big water); <strong>Unit III</strong> = RM 267 upstream to Old Lock 6 / RM 281 (Second Creek, Hartsville, Goose Creek) — <strong>temporary/boat blinds only</strong>, remove decoys &amp; blinds daily.</li>
+            <li><strong>Old Hickory WMA:</strong> <strong>3:00 p.m. CST cutoff</strong> during Nov–Feb (except last day of each segment); stay <strong>200 yds</strong> from permanent blinds &amp; other parties; Tier 2 no access before <strong>4:00 a.m.</strong>; Tier 4 within 25 ft &amp; remove daily. <strong>Unit III</strong> (RM 267–281) = temporary/boat blinds only, statewide hours.</li>
+            <li><strong>Reelfoot / West TN WMAs:</strong> Permanent/draw blinds follow unit-specific hours (many West TN Tier 1–2 / Obion / Tigrett / Gooch / White Oak units end at <strong>noon, 2 p.m., or 3 p.m.</strong>; open river/public water outside WMA units follows statewide sunset). Check your active WMA's eReg link above before launching.</li>
+            <li><strong>East &amp; Middle TN Reservoirs:</strong> On Cheatham, Barkley, Camden, West Sandy, AEDC/Woods, &amp; Chickamauga, verify Tier 1–4 draw rules vs open-water freelancing (always keep <strong>200+ yds</strong> off occupied blinds &amp; respect marked <strong>Refuge / Safety Zones</strong>).</li>
           </ul>
         </div>
 
@@ -1726,7 +1832,7 @@
           <strong>Save as an App on iPhone or Android:</strong><br/>
           • <strong>iPhone (Safari):</strong> Tap <strong>Share</strong> → <strong>Add to Home Screen</strong>.<br/>
           • <strong>Android (Chrome):</strong> Tap <strong>⋮ Menu</strong> → <strong>Install app</strong>.<br/>
-          Satellite spots you view at home or the ramp stay cached for <strong>offline</strong> coves.
+          Satellite spots you view at home or the ramp stay cached for <strong>offline</strong> coves &amp; river bottoms.
         </div>
 
         <div class="card card-pad">
@@ -1741,7 +1847,7 @@
         </div>
 
         <div class="card card-pad">
-          <div class="sec-kicker">Old Hickory Lake Journal</div>
+          <div class="sec-kicker">Tennessee Waterfowl Journal</div>
           <h2 class="sec-title">Quick Morning Hunt Log</h2>
           <div class="form-grid">
             <div class="field">
@@ -1769,7 +1875,7 @@
       <!-- TAB 4: APP IMPROVEMENT SUGGESTIONS & IDEAS -->
       <section id="tab-ideas" class="tab-pane">
         <div class="card card-pad">
-          <div class="sec-kicker">Help Improve Old Hickory App</div>
+          <div class="sec-kicker">Help Improve TN Waterfowl App</div>
           <h2 class="sec-title">Suggestions &amp; Feature Ideas</h2>
           <p class="sec-summary">Spot a bug, want a boat ramp, blind note, or new spread tweak? Tap send to email your idea straight in — or save it offline in the blind.</p>
 
@@ -1793,7 +1899,7 @@
 
           <label class="idea-check-row">
             <input id="idea-inc-spot" type="checkbox" checked />
-            <span>Attach current OHL spot &amp; spread details</span>
+            <span>Attach current spot &amp; spread details</span>
           </label>
 
           <button id="btn-email-idea" type="button" class="btn-primary">📧 Send Suggestion (1-Tap Email)</button>
@@ -1842,14 +1948,19 @@
       </button>
     </nav>
 
-    <!-- FULL-SCREEN INTERACTIVE OLD HICKORY LAKE SATELLITE SPOT PICKER -->
+    <!-- FULL-SCREEN INTERACTIVE TENNESSEE LAKES, RIVERS & WMAs SPOT PICKER -->
     <div id="spot-modal" class="spot-modal" aria-hidden="true">
       <div class="modal-head">
         <div>
-          <h2>Pick Spot on Old Hickory Lake</h2>
-          <p>Drag satellite map to center crosshair on your boat or blind</p>
+          <h2>Pick Any TN Lake, River or WMA</h2>
+          <p>Search 725 lakes/rivers/WMAs &amp; 766 blinds, or drag crosshair</p>
         </div>
         <button id="btn-close-picker" type="button" class="pill-btn">Close</button>
+      </div>
+
+      <div class="picker-search-bar">
+        <input id="picker-place-search" class="picker-search-input" type="search" placeholder="🔍 Search TN lake, river, WMA, ramp, or blind #…" autocomplete="off" />
+        <div id="picker-place-ac" class="picker-place-ac"></div>
       </div>
 
       <div id="jump-strip" class="jump-strip"></div>
@@ -1857,6 +1968,7 @@
       <div id="picker-viewport" class="picker-viewport">
         <div id="picker-tiles" class="picker-tiles"></div>
         <div id="picker-labels" class="picker-labels"></div>
+        <svg id="picker-wma-svg" class="picker-wma-svg"></svg>
         <div id="picker-blinds" class="picker-blinds"></div>
 
         <!-- Center Target Crosshair + Blind Facing Cone Preview -->
@@ -1872,13 +1984,15 @@
         </svg>
 
         <div class="picker-hint-pill">Drag to pan · Pinch or +/− to zoom</div>
-        <div id="picker-coord-pill" class="picker-coord-pill">36.3045, -86.3655 · Z16</div>
+        <div id="picker-wma-pill" class="picker-wma-pill"></div>
+        <div id="picker-coord-pill" class="picker-coord-pill">36.3049, -86.3623 · Z16</div>
 
         <div class="picker-zoom-stack">
           <button id="btn-zoom-in" type="button" class="zoom-fab" aria-label="Zoom in">+</button>
           <button id="btn-zoom-out" type="button" class="zoom-fab" aria-label="Zoom out">−</button>
           <button id="btn-picker-labels" type="button" class="zoom-fab sm active" aria-label="Toggle map labels">LBL</button>
           <button id="btn-picker-blinds" type="button" class="zoom-fab sm active" aria-label="Toggle TWRA blinds">BLD</button>
+          <button id="btn-picker-wma" type="button" class="zoom-fab sm active" aria-label="Toggle WMA and Refuge boundaries">WMA</button>
         </div>
       </div>
 
@@ -2032,28 +2146,40 @@
       return out.join(' ');
     }
 
-    // ==================== OLD HICKORY LAKE LANDMARKS ====================
+    // ==================== TENNESSEE LAKES, RIVERS & WMA QUICK JUMPS ====================
     const OHL_LANDMARKS = [
-      { name: "Barton's Creek (Unit I)", short: "Barton's Creek", lat: 36.3049, lon: -86.36225, z: 16, facing: 90 },
-      { name: 'Canoe Branch (Unit I)', short: 'Canoe Branch', lat: 36.3446, lon: -86.2817, z: 15, facing: 180 },
-      { name: 'Bledsoe Creek (Unit I)', short: 'Bledsoe Creek', lat: 36.3740, lon: -86.3570, z: 15, facing: 135 },
-      { name: "Lock 5 / Hunter's Pt (Unit I)", short: 'Lock 5', lat: 36.3037, lon: -86.2626, z: 15, facing: 180 },
-      { name: 'Second Creek (Unit III)', short: 'Unit III · 2nd Ck', lat: 36.3610, lon: -86.2140, z: 15, facing: 135 },
-      { name: 'Hartsville Bend (Unit III)', short: 'Unit III · Hartsville', lat: 36.3690, lon: -86.1680, z: 15, facing: 180 },
-      { name: 'Big Goose Ck / Lock 6 (Unit III)', short: 'Unit III · Lock 6', lat: 36.3535, lon: -86.1480, z: 15, facing: 180 },
-      { name: 'Hwy 109 Bridge', short: 'Hwy 109', lat: 36.3220, lon: -86.4470, z: 14, facing: 90 },
-      { name: 'Station Camp (Unit II)', short: 'Station Camp', lat: 36.3310, lon: -86.4805, z: 15, facing: 150 },
-      { name: 'Drakes Creek (Unit II)', short: 'Drakes Creek', lat: 36.2662, lon: -86.6079, z: 15, facing: 135 },
-      { name: 'Old Hickory Dam (Unit II)', short: 'OHL Dam', lat: 36.2967, lon: -86.6583, z: 14, facing: 90 }
+      { name: "Barton's Creek (Unit I)", short: "OHL · Barton's Ck", lat: 36.3049, lon: -86.36225, z: 16, facing: 90 },
+      { name: "Lock 5 / Hunter's Pt (OHL Unit I)", short: "OHL · Lock 5", lat: 36.3037, lon: -86.2626, z: 15, facing: 180 },
+      { name: "Second Creek (OHL Unit III)", short: "OHL · Unit III", lat: 36.3610, lon: -86.2140, z: 15, facing: 135 },
+      { name: "Reelfoot Lake (Kirby Pocket)", short: "Reelfoot Lake", lat: 36.3962, lon: -89.3401, z: 14, facing: 270 },
+      { name: "Kentucky Lake · West Sandy", short: "West Sandy", lat: 36.2957, lon: -88.1602, z: 14, facing: 90 },
+      { name: "Kentucky Lake · Camden WMA", short: "Camden WMA", lat: 36.0710, lon: -88.0460, z: 14, facing: 90 },
+      { name: "Kentucky Lake · Big Sandy", short: "Big Sandy", lat: 36.3920, lon: -88.0650, z: 14, facing: 135 },
+      { name: "Lake Barkley · Unit 1", short: "Barkley WMA", lat: 36.5123, lon: -87.8507, z: 14, facing: 90 },
+      { name: "Cheatham Lake WMA", short: "Cheatham WMA", lat: 36.2903, lon: -87.1424, z: 14, facing: 180 },
+      { name: "Woods Reservoir · AEDC", short: "Woods / AEDC", lat: 35.3138, lon: -86.0268, z: 14, facing: 135 },
+      { name: "Chickamauga · Blythe Ferry", short: "Chickamauga", lat: 35.3980, lon: -84.9960, z: 14, facing: 180 },
+      { name: "Watts Bar Lake & WMA", short: "Watts Bar", lat: 35.7905, lon: -84.6012, z: 13, facing: 135 },
+      { name: "Mississippi River (Tiptonville)", short: "Mississippi R.", lat: 36.3650, lon: -89.5610, z: 14, facing: 270 },
+      { name: "Obion River · Gooch WMA", short: "Obion / Gooch", lat: 36.2120, lon: -88.9480, z: 14, facing: 135 },
+      { name: "Forked Deer · Tigrett WMA", short: "Tigrett WMA", lat: 35.9410, lon: -89.2610, z: 14, facing: 135 },
+      { name: "J. Percy Priest Reservoir", short: "Percy Priest", lat: 36.0591, lon: -86.5233, z: 13, facing: 90 },
+      { name: "Dale Hollow Reservoir", short: "Dale Hollow", lat: 36.5598, lon: -85.3109, z: 13, facing: 180 },
+      { name: "Cordell Hull Reservoir", short: "Cordell Hull", lat: 36.3380, lon: -85.7490, z: 13, facing: 135 }
     ];
-    // ==================== OFFICIAL TWRA OLD HICKORY BLINDS (148 GPS SITES) ====================
-    // Source: TWRA ArcGIS WaterfowlBlinds FeatureServer — [unit, blindNum, lat, lon, tierCode]
-    // tierCode: 1=Tier 1 Draw, 2=Tier 2 TWRA Blind, 3=Temp Stake (A-P), 5=Wheelchair/Handicap Blind
-    const TWRA_BLINDS = [[1,"0",36.33389,-86.24232,1],[1,"1",36.34283,-86.23853,1],[1,"4",36.33174,-86.24343,1],[1,"8",36.30333,-86.26487,5],[1,"9",36.32122,-86.27142,1],[1,"10",36.32369,-86.26859,1],[1,"11",36.32386,-86.26223,1],[1,"12",36.32065,-86.26594,1],[1,"13",36.3228,-86.26533,1],[1,"14",36.31746,-86.26695,1],[1,"15",36.33521,-86.2631,1],[1,"16",36.33919,-86.2378,1],[1,"17",36.32764,-86.26955,1],[1,"18",36.32996,-86.26837,1],[1,"19",36.33274,-86.2679,1],[1,"20",36.33083,-86.26562,1],[1,"21",36.32924,-86.27245,1],[1,"22",36.33231,-86.27135,1],[1,"23",36.33559,-86.27043,1],[1,"24",36.33789,-86.26979,2],[1,"25",36.3403,-86.26942,2],[1,"26",36.34166,-86.27037,2],[1,"27",36.34383,-86.27123,2],[1,"28",36.34598,-86.27383,2],[1,"29",36.34748,-86.27757,2],[1,"31",36.32344,-86.29172,1],[1,"32",36.33874,-86.29202,1],[1,"33",36.33444,-86.29423,1],[1,"35",36.33027,-86.29435,1],[1,"36",36.31944,-86.2937,1],[1,"39",36.32771,-86.29382,1],[1,"40",36.31428,-86.3022,1],[1,"41",36.31431,-86.30495,1],[1,"42",36.31686,-86.31192,1],[1,"43",36.31713,-86.30375,1],[1,"44",36.31908,-86.30613,1],[1,"46",36.32158,-86.30672,1],[1,"47",36.31403,-86.31372,1],[1,"48",36.31476,-86.3172,1],[1,"49",36.31958,-86.31873,1],[1,"50",36.31999,-86.32615,1],[1,"51",36.31963,-86.32312,1],[1,"52",36.32146,-86.32423,1],[1,"53",36.31563,-86.32672,1],[1,"55",36.31746,-86.33425,1],[1,"57",36.31536,-86.33758,1],[1,"58",36.30979,-86.3461,1],[1,"59",36.31084,-86.34918,1],[1,"64",36.31386,-86.36037,1],[1,"65",36.31221,-86.35953,1],[1,"66",36.32423,-86.35673,1],[1,"67",36.32264,-86.35206,1],[1,"68",36.32486,-86.35062,1],[1,"69",36.32898,-86.34833,1],[1,"70",36.32968,-86.35367,1],[1,"71",36.32988,-86.35045,1],[1,"72",36.30514,-86.36192,1],[1,"73",36.33198,-86.34953,1],[1,"74",36.33538,-86.34777,1],[1,"75",36.33374,-86.3514,1],[1,"77",36.33784,-86.34933,1],[1,"78",36.35847,-86.35723,1],[1,"79",36.34205,-86.34837,1],[1,"80",36.35608,-86.35305,1],[1,"81",36.34796,-86.35368,1],[1,"82",36.34916,-86.35268,1],[1,"83",36.35224,-86.35735,1],[1,"84",36.35154,-86.34823,1],[1,"85",36.35539,-86.36685,1],[1,"86",36.35364,-86.36703,1],[1,"88",36.35261,-86.3712,1],[1,"89",36.35228,-86.38195,1],[1,"90",36.35061,-86.37353,1],[1,"91",36.35038,-86.38008,1],[1,"92",36.34868,-86.38303,1],[1,"93",36.33784,-86.3834,1],[1,"96",36.33731,-86.3881,1],[1,"98",36.33308,-86.38535,1],[1,"99",36.32346,-86.38638,1],[1,"100",36.32537,-86.41967,1],[1,"101",36.31698,-86.38769,1],[1,"102",36.30742,-86.3967,1],[1,"103",36.32474,-86.42407,1],[1,"104",36.33149,-86.41965,1],[1,"105",36.32466,-86.38217,1],[1,"106",36.28288,-86.31272,1],[1,"107",36.31183,-86.3423,1],[1,"108",36.32806,-86.38556,1],[1,"111",36.32208,-86.41982,1],[1,"A",36.30414,-86.26795,3],[1,"B",36.30668,-86.27315,3],[1,"C",36.32498,-86.29595,3],[1,"D",36.31899,-86.29642,3],[1,"E",36.31578,-86.2973,3],[1,"F",36.31539,-86.31052,3],[1,"G",36.31673,-86.31492,3],[1,"H",36.32008,-86.33013,3],[1,"J",36.31314,-86.34293,3],[1,"K",36.28429,-86.44272,3],[1,"L",36.30816,-86.34274,3],[1,"M",36.31862,-86.35389,3],[1,"N",36.34552,-86.37702,3],[1,"O",36.3273,-86.26289,3],[1,"P",36.32244,-86.29548,3],[2,"0",36.3238,-86.46939,1],[2,"1",36.31858,-86.46975,1],[2,"2",36.32093,-86.47164,1],[2,"3",36.31765,-86.47515,1],[2,"4",36.29449,-86.46503,1],[2,"5",36.29825,-86.46332,1],[2,"6",36.3366,-86.44395,1],[2,"7",36.29779,-86.50208,1],[2,"8",36.29358,-86.50602,1],[2,"9",36.29137,-86.50714,1],[2,"10",36.29248,-86.50262,1],[2,"11",36.28752,-86.5068,1],[2,"12",36.28722,-86.51898,1],[2,"13",36.28351,-86.52106,1],[2,"14",36.28893,-86.50871,1],[2,"15",36.28595,-86.5322,1],[2,"16",36.31263,-86.55347,1],[2,"17",36.32537,-86.46689,1],[2,"18",36.30348,-86.55823,1],[2,"19",36.33146,-86.46745,1],[2,"20",36.32715,-86.47343,1],[2,"21",36.33454,-86.44553,1],[2,"22",36.32325,-86.47447,1],[2,"23",36.32562,-86.45592,1],[2,"24",36.29162,-86.53596,1],[2,"25",36.30347,-86.50539,1],[2,"27",36.28447,-86.50641,1],[2,"28",36.26077,-86.51413,1],[2,"30",36.29129,-86.53014,1],[2,"31",36.27023,-86.63597,1],[2,"32",36.24826,-86.60004,1],[2,"33",36.29135,-86.46159,1],[2,"34",36.29628,-86.45208,1],[2,"35",36.33187,-86.48116,1],[2,"37",36.28227,-86.63111,1],[2,"38",36.30403,-86.53469,1],[2,"39",36.30872,-86.55608,1],[2,"40",36.31714,-86.49276,1],[2,"41",36.3174,-86.48457,1],[2,"43",36.32995,-86.45541,1],[2,"44",36.28147,-86.65221,1],[2,"45",36.26639,-86.63572,1],[2,"46",36.28276,-86.53806,1],[2,"47",36.25203,-86.57209,1]].map(([u, n, lat, lon, t]) => ({
-      id: `u${u}_${n}`,
-      u, n, lat, lon, t,
-      label: `Unit ${u} · Blind #${n}`,
-      badge: t === 2 ? 'Tier 2 TWRA' : t === 3 ? 'Temp Stake' : t === 5 ? 'Handicap' : 'Tier 1 Draw'
+
+    // ==================== STATEWIDE TN LAKES, RIVERS, WMAs & RAMPS (725 SITES) ====================
+    // [name, lat, lon, kind ('wf'|'ref'|'res'|'riv'|'wma'|'ramp'), eRegSlug]
+    const TN_PLACES = [["Old Hickory \u00b7 Barton's Creek (Unit I)",36.3049,-86.3623,"res","old-hickory-wma"],["Old Hickory \u00b7 Lock 5 / Hunter's Pt (Unit I)",36.3037,-86.2626,"wf","old-hickory-lake-lock-5-refuge"],["Old Hickory \u00b7 Unit III (Second Creek)",36.361,-86.214,"wf","old-hickory-wma"],["Old Hickory \u00b7 Unit III (Hartsville / Lock 6)",36.3535,-86.148,"wf","old-hickory-wma"],["Reelfoot Lake \u00b7 Kirby Pocket (WMA)",36.3962,-89.3401,"wf","reelfoot-wma"],["Reelfoot Lake \u00b7 Gray's Camp / Blue Basin",36.4549,-89.3612,"wf","reelfoot-wma"],["Kentucky Lake \u00b7 West Sandy (Springville)",36.2957,-88.1602,"wf","west-sandy-wma"],["Kentucky Lake \u00b7 Camden WMA (Unit 1)",36.071,-88.046,"wf","camden-wma"],["Kentucky Lake \u00b7 Big Sandy / Gin Creek",36.392,-88.065,"wf","big-sandy-wma"],["Lake Barkley \u00b7 Unit 1 Boat Ramp",36.5123,-87.8507,"wf","barkley-wma"],["Cheatham Lake WMA \u00b7 Pardue Pond / Dyson",36.2903,-87.1424,"wf","cheatham-lake-wma"],["Woods Reservoir \u00b7 AEDC WMA",35.3138,-86.0268,"wf","aedc-wma-and-woods-reservoir-refuge"],["Chickamauga \u00b7 Candies Creek / Blythe Ferry",35.398,-84.996,"wf","chickamauga-wma"],["Hiwassee Refuge / Blythe Ferry",35.4125,-85.002,"wf","hiwassee-refuge"],["Watts Bar Lake & WMA",35.7905,-84.6012,"wf","watts-bar-wma"],["Gooch WMA (Obion River)",36.212,-88.948,"wf","gooch-wma"],["Tigrett WMA (Forked Deer River)",35.941,-89.261,"wf","tigrett-wma"],["Bogota WMA (Obion River)",36.153,-89.389,"wf","bogota-wma"],["Thorny Cypress WMA",36.112,-89.391,"wf","thorny-cypress-wma"],["White Oak WMA",35.392,-88.248,"wf","white-oak-wma"],["John Tully WMA",35.696,-89.766,"wf","john-tully-wma"],["Shelby Forest (Meeman-Shelby)",35.331,-90.068,"wf","meeman-shelby-wma"],["Mississippi River (Tiptonville / Island 13)",36.365,-89.561,"riv",""],["Obion River (West TN Bottoms)",36.225,-88.995,"riv",""],["Forked Deer River (Dyersburg / Tigrett)",35.945,-89.295,"riv",""],["Tennessee River (Savannah / Pickwick)",35.222,-88.258,"riv",""],["Hop-in Refuge",36.2577,-88.9841,"ref","hop-in-refuge"],["Maness Swamp Refuge",36.1711,-88.895,"ref","maness-swamp-refuge"],["Horns Bluff Refuge",35.863,-89.0982,"ref","horns-bluff-refuge"],["Eagle Lake Refuge",35.2753,-90.0816,"ref","eagle-lake-refuge-wma"],["Watts Bar WMA",35.8103,-84.661,"wf","watts-bar-wma"],["Kyker Bottoms WMA",35.6046,-84.114,"wf","kyker-bottoms-refuge"],["Pardue Pond Refuge",36.3096,-87.1798,"ref","cheatham-lake-wma"],["A.E.D.C. WMA",35.4171,-86.0549,"wf","aedc-wma-and-woods-reservoir-refuge"],["White Lake Refuge",36.1189,-89.5443,"ref","white-lake-refuge"],["Joachim Bible Refuge",36.1559,-83.0822,"ref","lick-creek-bottoms-wma"],["Lock 5 Refuge",36.3075,-86.2548,"ref","old-hickory-lake-lock-5-refuge"],["Chickamauga WMA",35.4919,-84.8823,"wf","chickamauga-wma"],["Dyson Ditch Refuge",36.3123,-87.1571,"ref","cheatham-lake-wma"],["Cheatham Lake WMA",36.2903,-87.1424,"wf","cheatham-lake-wma"],["Black Bayou Refuge",36.4445,-89.3991,"ref","black-bayou-refuge"],["Black Bayou Refuge - Phillippy Unit",36.4445,-89.3991,"ref","black-bayou-refuge"],["Cordell Hull WMA",36.3138,-85.7934,"wf","cordell-hull-wma"],["Cordell Hull Refuge",36.3957,-85.6817,"ref","cordell-hull-waterfowl-refuge"],["Tellico Lake WMA",35.5533,-84.13,"wf","tellico-lake-wma"],["Kentucky Reservoir",35.9646,-88.0276,"res",""],["Mississippi River",35.5573,-89.9373,"res",""],["Watts Bar Reservoir",35.7905,-84.6012,"res",""],["Norris Reservoir",36.3628,-83.7949,"res",""],["Chickamauga Reservoir",35.3336,-84.9596,"res",""],["Douglas Reservoir",35.9833,-83.3044,"res",""],["Cherokee Reservoir",36.2806,-83.3139,"res",""],["Dale Hollow Reservoir",36.5598,-85.3109,"res",""],["Old Hickory Reservoir",36.3169,-86.3554,"res",""],["Fort Loudoun Reservoir",35.9022,-83.9481,"res",""],["Center Hill Reservoir",35.9989,-85.7298,"res",""],["Tellico Reservoir",35.605,-84.2168,"res",""],["J. Percy Priest Reservoir",36.0591,-86.5233,"res",""],["Reservoir Barkley",36.5174,-87.7597,"res",""],["Cordell Hull Reservoir",36.338,-85.749,"res",""],["Nickajack Reservoir",35.0548,-85.4365,"res",""],["Tims Ford Reservoir",35.2277,-86.2084,"res",""],["Pickwick Reservoir",35.0172,-88.2156,"res",""],["Reelfoot Lake",36.4042,-89.3827,"res",""],["Duck River",35.6765,-87.0727,"res",""],["Watauga Reservoir",36.3268,-82.025,"res",""],["Melton Hill Reservoir",36.0053,-84.1964,"res",""],["South Holston Reservoir",36.5402,-82.0469,"res",""],["Cheatham Reservoir",36.2431,-86.9417,"res",""],["Boone Reservoir",36.4333,-82.3225,"res",""],["Woods Reservoir",35.3145,-86.0429,"res",""],["Normandy Reservoir",35.4595,-86.178,"res",""],["West Sandy Dewatering Area",36.3021,-88.1819,"res",""],["Holston River",36.4862,-82.7413,"res",""],["Ocoee Reservoir",35.0883,-84.5827,"res",""],["Chilhowee Reservoir",35.5318,-84.0052,"res",""],["Davy Crocket Reservoir",36.1501,-82.6419,"res",""],["Caney Fork River",35.8311,-85.3878,"res",""],["Harpeth River",36.1717,-87.1226,"res",""],["Collins River",35.6693,-85.6955,"res",""],["Fort Patrick Henry Reservoir",36.4845,-82.4781,"res",""],["Beech Reservoir",35.684,-88.4204,"res",""],["Wolf River",35.1375,-89.8304,"res",""],["Pin Oak Reservoir",35.6938,-88.2881,"res",""],["Loosahatchie River",35.2659,-89.903,"res",""],["Pine Reservoir",35.5585,-88.4118,"res",""],["Little Calderwood Reservoir",35.487,-83.9586,"res",""],["Dogwood Reservoir",35.7069,-88.2394,"res",""],["Hiwassee Reservoir",35.0192,-84.4321,"res",""],["Reservoir Graham",35.6424,-88.7226,"res",""],["Calfkiller River",35.9174,-85.4531,"res",""],["VFW Reservoir",35.341,-87.5433,"res",""],["East Fork Obey River",36.4348,-85.0692,"res",""],["Ocoee River",35.1423,-84.6742,"res",""],["Rocky River",35.7547,-85.5987,"res",""],["Sycamore Reservoir",35.5597,-88.3728,"res",""],["Redbud Reservoir",35.6911,-88.2582,"res",""],["Herb Parsons Reservoir",35.1367,-89.6188,"res",""],["Browns Creek Reservoir",35.7322,-88.2931,"res",""],["Dismal Swamp",35.0541,-88.7286,"res",""],["West Fork Obey River",36.4428,-85.1536,"res",""],["Obey River",36.5402,-85.4824,"res",""],["Cedar Reservoir",35.6788,-88.3202,"res",""],["Falling Water River",36.0547,-85.5682,"res",""],["Wilbur Reservoir",36.3375,-82.1214,"res",""],["Cub Creek Reservoir",35.7812,-88.2497,"res",""],["Bedford Reservoir",35.5037,-86.2492,"res",""],["Beach Reservoir",35.2686,-85.7176,"res",""],["Old Muddy Reservoir",35.2712,-85.7131,"res",""],["Richland Creek",35.317,-86.9655,"riv",""],["Elk River",35.1413,-86.4506,"riv",""],["Sequatchie River",35.4635,-85.3234,"riv",""],["Clinch River",36.3991,-83.4536,"riv",""],["Cumberland River",36.5037,-87.7957,"riv",""],["Buffalo River",35.4364,-87.7087,"riv",""],["Nolichucky River",36.1223,-82.7703,"riv",""],["Powell River",36.5345,-83.5473,"riv",""],["Hatchie River",35.5121,-89.2138,"riv",""],["Red River",36.5448,-87.2179,"riv",""],["New River",36.3393,-84.3962,"riv",""],["Little River",35.6783,-83.7667,"riv",""],["French Broad River",35.9592,-83.5444,"riv",""],["East Fork Stones River",35.8813,-86.2414,"riv",""],["Hiwassee River",35.2409,-84.5895,"riv",""],["Emory River",36.0817,-84.6412,"riv",""],["Obion River",36.1894,-89.3285,"riv",""],["Obed River",36.0752,-84.884,"riv",""],["Beaver Creek",35.9762,-84.2005,"riv",""],["Roaring River",36.3477,-85.4633,"riv",""],["West Fork Stones River",35.8352,-86.4296,"riv",""],["Tellico River",35.3509,-84.2435,"riv",""],["Piney River",35.8481,-87.5234,"riv",""],["Little Pigeon River",35.8111,-83.4301,"riv",""],["Doe River",36.231,-82.1556,"riv",""],["Watauga River",36.3574,-82.2372,"riv",""],["West Prong Little Pigeon River",35.7539,-83.5237,"riv",""],["Clear Fork River",36.3567,-84.7315,"riv",""],["Middle Fork Forked Deer River",35.7848,-88.8994,"riv",""],["South Fork Forked Deer River",35.6945,-89.1251,"riv",""],["West Harpeth River",35.8907,-86.9525,"riv",""],["Pigeon River",35.8991,-83.1816,"riv",""],["N Fork Obion River",36.4057,-88.8145,"riv",""],["Big South Frk Cumberland River",36.4995,-84.6421,"riv",""],["North Fork Forked Deer River",36.0002,-89.2367,"riv",""],["South Fork Red River",36.5919,-86.7478,"riv",""],["Green River",35.3401,-87.7608,"riv",""],["Little Sequatchie River",35.1842,-85.5979,"riv",""],["South Holston River",36.4951,-82.1799,"riv",""],["Little Harpeth River",36.0235,-86.8146,"riv",""],["Little Buffalo River",35.3874,-87.5151,"riv",""],["Rutherford Fork Obion River",35.957,-88.7243,"riv",""],["South Fork Holston River",36.5072,-82.5044,"riv",""],["Knob Creek",35.8957,-83.947,"riv",""],["West Fork Red River",36.5911,-87.3626,"riv",""],["South Harpeth River",35.9928,-87.0477,"riv",""],["Big Sandy River",35.9787,-88.2572,"riv",""],["Middle Fork Stones River",35.7601,-86.3697,"riv",""],["Middle Fork Obion River",36.2506,-88.6729,"riv",""],["Beech River",35.6197,-88.2021,"riv",""],["Bald River",35.2849,-84.1731,"riv",""],["Conasauga River",35.0027,-84.7039,"riv",""],["S Fork Obion River",36.1297,-88.8553,"riv",""],["North Fork Wolf River",35.1233,-89.283,"riv",""],["West Piney River",36.0664,-87.4579,"riv",""],["West Prong Little River",35.6213,-83.7084,"riv",""],["West Fork Buffalo River",35.3531,-87.3657,"riv",""],["North River",35.3221,-84.1156,"riv",""],["East Piney River",36.0285,-87.4029,"riv",""],["Little Duck River",35.483,-86.0812,"riv",""],["North Fork Holston River",36.5798,-82.6148,"riv",""],["Forked Deer River",35.9275,-89.5179,"riv",""],["Middle Prong Little River",35.6381,-83.6869,"riv",""],["Little Emory River",36.0023,-84.4701,"riv",""],["Little Obed River",35.9713,-85.0195,"riv",""],["Little Doe River",36.2526,-82.1936,"riv",""],["South Fork Buffalo River",35.3725,-87.272,"riv",""],["Mc Coy Branch",35.9612,-84.2453,"riv",""],["Stones River",36.1809,-86.6331,"riv",""],["Scarboro Creek",35.9795,-84.2188,"riv",""],["North Fork Buffalo River",35.4002,-87.2796,"riv",""],["North Fork Clinch River",36.5901,-82.9968,"riv",""],["Lower Forked Deer River",35.7818,-89.7315,"riv",""],["North Cherokee National Forest and WMA",36.2233,-82.3473,"wma",""],["South Cherokee National Forest",35.2483,-84.3231,"wma",""],["North Cumberland WMA - Sundquist Unit",36.3029,-84.2862,"wma",""],["Catoosa WMA",36.066,-84.818,"wma",""],["Tennessee National Wildlife Refuge",36.0987,-88.0086,"ref",""],["North Cumberland WMA - Ed Carter Unit",36.5288,-83.8947,"wma",""],["North Cumberland WMA - Royal Blue Unit",36.3589,-84.299,"wma",""],["Natchez Trace State Forest and WMA",35.8206,-88.2617,"wma",""],["Oak Ridge WMA",35.9387,-84.3126,"wma",""],["Chickasaw National Wildlife Refuge",35.8428,-89.6605,"ref",""],["Chuck Swan WMA",36.3357,-83.9339,"wma",""],["AEDC WMA",35.373,-86.0701,"wma",""],["North Cumberland WMA - New River Unit",36.2616,-84.4656,"wma",""],["Eagle Creek WMA",35.3529,-87.8552,"wma",""],["Cheatham WMA",36.1994,-87.0911,"wma",""],["Ames Plantation",35.1162,-89.2367,"wma",""],["Savage Gulf SP",35.4542,-85.6216,"wma",""],["Skinner Mountain WMA",36.3284,-85.0821,"wma",""],["Pickett State Forest and WMA",36.571,-84.8383,"wma",""],["Bear Hollow Mountain WMA",35.0352,-86.0604,"wma",""],["Center Hill Lake",36.0017,-85.7261,"wma",""],["Laurel Hill WMA",35.363,-87.5179,"wma",""],["Chickasaw State Forest and WMA",35.3681,-88.8272,"wma",""],["Meeman-Shelby Forest SNA and State Park",35.3403,-90.0597,"wma",""],["Yanahli WMA",35.5642,-86.9339,"wma",""],["Bridgestone/Firestone WMA - Big Bottom",35.782,-85.3672,"wma",""],["Hatchie National Wildlife Refuge",35.4973,-89.2157,"ref",""],["Reelfoot WMA",36.4248,-89.3745,"wma",""],["Cross Creek National Wildlife Refuge",36.4636,-87.7272,"ref",""],["Lower Hatchie NWR",35.6144,-89.7984,"wma",""],["Mt Roosevelt WMA",35.8805,-84.7073,"wma",""],["Fall Creek Falls State Park and WMA",35.6647,-85.3343,"wma",""],["J Percy Priest WMA",36.0208,-86.4832,"wma",""],["Standing Stone State Forest and WMA",36.4544,-85.4192,"wma",""],["Gooch WMA",36.2535,-89.1344,"wma",""],["Foothills WMA",35.5622,-83.9884,"wma",""],["Reelfoot National Wildlife Refuge",36.453,-89.3349,"ref",""],["Presidents Island WMA",35.0894,-90.1459,"wma",""],["Hatchie River WMA",35.4055,-89.0636,"wma",""],["Tigrett WMA",35.9891,-89.2624,"wma",""],["Reelfoot WMA - Lake Open Water",36.3822,-89.4017,"wma",""],["North Cumberland WMA",36.5556,-84.0666,"wma",""],["Old Hickory WMA",36.3357,-86.2909,"wma",""],["Browntown WMA",35.177,-87.9062,"wma",""],["Luper Mountain WMA",35.9348,-84.8086,"wma",""],["Edgar Evins State Rustic Park and WMA",36.0516,-85.8402,"wma",""],["Wolf River SF & WMA",35.1332,-89.2908,"wma",""],["Moss Island WMA",35.9602,-89.6182,"wma",""],["Wolf River WMA - Unit 1",35.0192,-89.2656,"wma",""],["Woods Reservoir Refuge",35.3117,-86.0653,"ref",""],["Wolf River WMA - Unit 2",35.0711,-89.5475,"wma",""],["West Sandy WMA",36.305,-88.1829,"wma",""],["Barkley WMA",36.5811,-87.8396,"wma",""],["Beaverdam Creek WMA",35.6806,-87.5785,"wma",""],["Prentice Cooper WMA",35.133,-85.408,"wma",""],["Camden WMA",36.0073,-88.0237,"wma",""],["Bear Hollow Mountain WMA - North",35.1137,-86.0254,"wma",""],["Eagle Lake Waterfowl Refuge",35.2721,-90.0806,"ref",""],["Bark Camp Barrens",35.493,-85.9721,"wma",""],["Tie Camp WMA",35.2626,-87.7107,"wma",""],["Buffalo Ridge Refuge",35.8468,-87.844,"ref",""],["Three Bend Scenic and Wildlife Mgmt Refuge",35.9613,-84.2337,"ref",""],["Hiwassee Wildlife Refuge",35.4163,-84.9725,"ref",""],["Tellico Lake Refuge - Chota Unit",35.5533,-84.13,"ref",""],["Black Oak Ridge Conservation Easement",35.9525,-84.3926,"wma",""],["Hick Hill WMA",35.5341,-87.4095,"wma",""],["Tumbleweed WMA",36.2038,-89.5584,"wma",""],["North Chickamauga Creek WMA",35.2512,-85.3047,"wma",""],["Tumbleweed WMA - Cypress Creek",36.198,-89.5733,"wma",""],["Ernest Rice Sr WMA",36.0342,-89.6169,"wma",""],["Bogota WMA",36.1344,-89.4567,"wma",""],["North Cumberland WMA - Otey Mills Refuge",36.5555,-83.7229,"ref",""],["Yuchi Refuge",35.5626,-84.8228,"ref",""],["Cove Creek WMA",36.2562,-84.0942,"wma",""],["Bridgestone/Firestone WMA",35.8651,-85.27,"wma",""],["Barkley WMA - Unit 1",36.5084,-87.8547,"wma",""],["Tigrett WMA - Mitigation",35.9949,-89.1995,"wma",""],["Owl Hollow Mill WMA",35.2241,-86.1989,"wma",""],["Big Sandy WMA",36.2417,-88.1071,"wma",""],["J Percy Priest WMA - No Safety Zone",36.1088,-86.5409,"wma",""],["Pea Ridge WMA",35.9119,-85.9428,"wma",""],["Horns Bluff Waterfowl Refuge",35.863,-89.0981,"ref",""],["Wolf River WMA",35.0335,-89.3162,"wma",""],["Lick Creek Bottoms WMA",36.1535,-83.0957,"wma",""],["Lake Isom National Wildlife Refuge",36.3048,-89.4169,"ref",""],["Harts Mill WMA",36.0623,-88.6683,"wma",""],["Happy Hollow WMA",35.8527,-87.662,"wma",""],["Catoosa Ridge Refuge",36.126,-85.0238,"ref",""],["Alpine Mountain",36.3627,-85.2212,"wma",""],["Catoosa WMA - Crooked Fork Unit",36.0666,-84.6072,"wma",""],["Keyes-Harrison WMA",35.9979,-84.836,"wma",""],["Tull Bottom WMA",35.4609,-88.6147,"wma",""],["Tapoco Conservation Easement",35.4953,-83.9722,"wma",""],["Tellico Lake Refuge - Wears Bend Unit",35.6284,-84.2259,"ref",""],["Fort Ridge WMA",35.7074,-89.1964,"wma",""],["Rankin Bottoms WMA",36.0698,-83.2317,"wma",""],["Foothills WMA - Cochran Creek",35.5727,-84.039,"wma",""],["Williamsport WMA",35.7178,-87.2109,"wma",""],["Gallatin Steam Plant",36.3269,-86.4021,"wma",""],["Cordell Hull Wildlife Refuge",36.3944,-85.6777,"ref",""],["Lake Halford",35.9262,-88.4634,"wma",""],["Fort Loudoun WMA",35.9323,-83.9534,"wma",""],["Oak Ridge WMA - Safety Zone",35.9324,-84.3733,"wma",""],["White Lake Wildlife Refuge",36.119,-89.5438,"ref",""],["Three Rivers WMA",36.2847,-89.0701,"wma",""],["Reelfoot WMA - Black Bayou Refuge",36.4445,-89.3991,"ref",""],["Lake Graham State Fishing Area",35.6415,-88.7198,"wma",""],["Haynes Bottoms WMA",36.4511,-87.4861,"wma",""],["Indian Creek Watershed Lake 1",36.3765,-89.2617,"wma",""],["Reelfoot WMA - West",36.4334,-89.409,"wma",""],["Shelton Ferry WMA",36.3975,-87.2748,"wma",""],["Kingston Refuge",35.8972,-84.5108,"ref",""],["Obion River WMA - Mitigation",36.2206,-88.9217,"wma",""],["North Cumberland WMA - Ed Carter Unit - Asher Tract",36.5473,-83.7616,"wma",""],["Cordell Hull Wildlife Refuge - Eagle Nesting Habitat",36.2609,-85.7735,"ref",""],["Kyles Ford WMA",36.5705,-83.0289,"wma",""],["Tellico Lake Refuge - West Industrial Park",35.5971,-84.2641,"ref",""],["MTSU WMA",35.7982,-87.571,"wma",""],["Colonel Forrest V Durand WMA",35.59,-88.8035,"wma",""],["Glen Springs Lake State Fishing Area",35.4731,-89.8755,"wma",""],["Centennial Wilderness WMA - Conservation Easement",35.8346,-85.2991,"wma",""],["Maness Swamp Refuge - Mitigation-318",36.1741,-88.8998,"ref",""],["Bean Switch Refuge",36.2115,-88.782,"ref",""],["Normandy WMA",35.4803,-86.2313,"wma",""],["Gibson County State Fishing Area",35.9881,-88.876,"wma",""],["Flintville Hatchery WMA",35.0887,-86.3779,"wma",""],["Henderson Island Refuge",35.991,-83.4238,"ref",""],["Paint Rock WMA",35.7872,-84.4723,"wma",""],["Blackburn Fork WMA",36.3202,-85.5615,"wma",""],["Lake Lauderdale Waterfowl Refuge",35.915,-89.3824,"ref",""],["Nolichucky WMA",36.0827,-82.8491,"wma",""],["Obion River WMA",36.2737,-89.0488,"wma",""],["Forks Of The River WMA",35.947,-83.8499,"wma",""],["Hickory Flat Woods WMA",35.468,-86.0184,"wma",""],["Charlotte Ann Finnell Neal WMA",35.1123,-84.7417,"wma",""],["Chickamauga Lake Remote Tracts",35.3392,-84.9953,"wma",""],["Headwaters WMA",35.856,-85.9603,"wma",""],["Indian Creek Watershed Lake 10",36.4967,-89.1457,"wma",""],["Cypress Pond Refuge",35.4883,-87.9941,"ref",""],["Kyker Bottoms Refuge",35.6046,-84.1143,"ref",""],["Sergeant Lee Russell WMA",36.0637,-88.4205,"wma",""],["Barkley WMA - Unit 2 Lick Creek",36.4849,-87.8227,"wma",""],["Spring Creek WMA",35.7773,-88.6981,"wma",""],["Fourth Fractional Township WMA",35.0148,-84.3942,"wma",""],["Hiwassee Refuge",35.3696,-84.9381,"ref",""],["Harmon Creek WMA",36.1454,-87.9306,"wma",""],["Chambers Creek WMA",35.0317,-88.3093,"wma",""],["Gooch WMA - Mitigation-106",36.2338,-89.1418,"wma",""],["Garrett Lake State Fishing Area",36.3324,-88.5511,"wma",""],["Whiteville Lake State Fishing Lake",35.3013,-89.1286,"wma",""],["Mingo Swamp WMA",35.1621,-86.2033,"wma",""],["Beason Creek WMA",35.2451,-88.3028,"wma",""],["Catoosa WMA - Ward",36.0368,-84.642,"wma",""],["Beech River WMA",35.6173,-88.1993,"wma",""],["Herb Parsons Lake State Fishing Area",35.1348,-89.6203,"wma",""],["Tellico Lake Refuge - McGhee Carson Unit",35.5804,-84.1993,"ref",""],["Indian Creek Watershed Lake 17",36.4169,-89.2909,"wma",""],["Three Rivers WMA Wetland Bank",36.2795,-89.0826,"wma",""],["Barkley WMA - Unit 2 Long Creek",36.4818,-87.8018,"wma",""],["Parker Branch WMA",35.9358,-88.8829,"wma",""],["Indian Creek Watershed Lake 5",36.4286,-89.2453,"wma",""],["Bedford Lake State Fishing Area",35.5085,-86.2486,"wma",""],["Wolf River WMA - Originally Part Of Beasley Tract",35.0293,-89.2964,"wma",""],["Buffalo Springs WMA",36.2064,-83.5616,"wma",""],["Reelfoot WMA - Phillipy Unit",36.4763,-89.3737,"wma",""],["Wolf River WMA - Conservation Easement - Lovitt",35.1144,-89.7856,"wma",""],["Cedar Hill Swamp WMA",36.5453,-86.9875,"wma",""],["J Percy Priest WMA - Safety Zone",36.0336,-86.4757,"wma",""],["Hop-In Waterfowl Refuge - Mitigation-238",36.2568,-88.9864,"ref",""],["Grays Creek WMA",35.2945,-88.9684,"wma",""],["Reelfoot WMA - Lake, Hamilton",36.4174,-89.3187,"wma",""],["Jarrell Switch Waterfowl Refuge",36.0831,-88.5683,"ref",""],["Harp WMA",35.6704,-85.0614,"wma",""],["The Boils WMA",36.3509,-85.5709,"wma",""],["Reelfoot WMA - Sediment",36.4518,-89.3018,"wma",""],["Haley-Jaqueth WMA",35.7922,-86.6669,"wma",""],["Williamsport Lakes",35.7106,-87.2138,"wma",""],["Humboldt Hatchery",35.8227,-88.9877,"wma",""],["Indian Creek Watershed Lake 7",36.4635,-89.2131,"wma",""],["Barkley WMA - Unit 1 Dyers Creek",36.4971,-87.8287,"wma",""],["North Chickamauga Creek WMA - Thrasher Bottoms",35.2009,-85.2295,"wma",""],["Perry Switch WMA",35.5542,-88.7327,"wma",""],["South Fork Waterfowl Refuge",35.6579,-88.9105,"ref",""],["Jackson Swamp WMA",36.4879,-85.3028,"wma",""],["Moss Island WMA - Magee-Taylor",35.9247,-89.6036,"wma",""],["Normandy Fish Hatchery",35.4567,-86.25,"wma",""],["Walker Branch SNA",35.1644,-88.2663,"wma",""],["Long Branch PHA",36.0935,-85.8363,"wma",""],["Carroll Lake State Fishing Area",36.1051,-88.4812,"wma",""],["Ellington Agricultural Center",36.0635,-86.7443,"wma",""],["Maness Swamp Refuge - Mitigation-368",36.1837,-88.9035,"ref",""],["Gooch WMA  - Mitigation-103",36.2248,-89.1792,"wma",""],["Reelfoot WMA - Lake, Northwest Harbor",36.3403,-89.3977,"wma",""],["Barkley WMA - Yellow Creek Access",36.4094,-87.576,"ramp",""],["Bruton Branch",35.0706,-88.1884,"wma",""],["Oak Dain PHA",35.2847,-89.1145,"wma",""],["Hop-In Waterfowl Refuge - Mitigation-208",36.2657,-88.988,"ref",""],["Bailey Fork PHA",36.2963,-88.2476,"wma",""],["John S Porter Conservation Area - Unit 2",35.0734,-89.6359,"wma",""],["Pearsons Cave",36.5534,-83.0175,"wma",""],["J Percy Priest Hunter Education And Firing Range Complex",36.0731,-86.57,"wma",""],["Montgomery County Shooting Preserve",36.3956,-87.2828,"wma",""],["Hop-In Waterfowl Refuge - Mitigation-21",36.2512,-88.9759,"ref",""],["Catoosa WMA - Miller",36.0017,-84.6628,"wma",""],["Yanahli WMA - Maury County",35.6051,-87.0087,"wma",""],["Indian Creek Watershed Lake 15",36.4912,-89.2299,"wma",""],["Catoosa WMA - Turner",36.1393,-84.9083,"wma",""],["Dale Hollow Dam Recreation Area and Fish Hatchery",36.5399,-85.4582,"wma",""],["Hog Creek Refuge",35.2731,-87.8126,"ref",""],["Reelfoot WMA - East",36.4669,-89.3143,"wma",""],["Maple Springs WMA",35.6134,-86.0535,"wma",""],["John Sevier Rifle Range",36.0491,-83.951,"wma",""],["McGlothlin-Largen WMA",35.8463,-84.5601,"wma",""],["William L Davenport Refuge",35.0549,-84.3992,"ref",""],["Agency Creek",35.3902,-84.8966,"wma",""],["Indian Creek Watershed Lake 14",36.4919,-89.216,"wma",""],["Long Pond Refuge",36.5026,-87.425,"ref",""],["Holly Fork Shooting Complex",36.357,-88.2266,"wma",""],["Wolf River WMA - Pleasants",35.0598,-89.4229,"wma",""],["Eagle Bend Fish Hatchery",36.1174,-84.1114,"wma",""],["Yellow Creek WMA",35.5247,-85.2449,"wma",""],["Obion Mitigation Bank - Private",36.2749,-89.0853,"wma",""],["Green Cove Lake - Tellico",35.2911,-84.1233,"wma",""],["Battle Creek PHA",35.0508,-85.7135,"wma",""],["Yanahli WMA - Easement from TVA",35.5963,-86.9508,"wma",""],["Andrew Johnson Game Refuge",35.9678,-82.8376,"ref",""],["Sullivan-Chisholm Wetland",35.6976,-89.7307,"wma",""],["Goodfield Creek",35.5012,-84.8504,"wma",""],["Reelfoot WMA - Washout",36.3543,-89.4399,"wma",""],["Maness Swamp Refuge - Mitigation-369",36.1793,-88.895,"ref",""],["Indian Creek Watershed Lake 2",36.3828,-89.2203,"wma",""],["Gooch WMA - Mitigation-118",36.2719,-89.0726,"wma",""],["Gooch WMA - Mitigation-100",36.2215,-89.1937,"wma",""],["Holly Fork Youth Handicap Hunting Area",36.3545,-88.2314,"wma",""],["Laurel Hill WMA - Shields",35.3973,-87.3944,"wma",""],["Indian Creek Watershed Lake 3",36.3962,-89.2134,"wma",""],["Anderson Pond PHA",36.029,-85.5011,"wma",""],["Davy Crockett Lake State Fishing Area",35.8242,-88.9856,"wma",""],["Hop-In Waterfowl Refuge - Mitigation-239",36.2539,-88.9798,"ref",""],["Shady Park PHA",36.6126,-86.6064,"wma",""],["Big Springs PHA",36.4984,-82.1577,"wma",""],["Long Island WMA",35.8256,-84.5057,"wma",""],["New Hope WMA",36.2866,-88.0742,"wma",""],["Lick Creek WMA",36.3225,-88.0167,"wma",""],["NW TN Shooting Association",35.9991,-89.3197,"wma",""],["Marrowbone Lake",36.3049,-86.9134,"wma",""],["Morristown Fish Hatchery",36.1999,-83.1818,"wma",""],["Barkley WMA - Guices Creek Access",36.3969,-87.6161,"ramp",""],["White Oak WMA - Stream Mitigation",35.3288,-88.2815,"wma",""],["Sugar Creek Fish Rearing Area",35.3455,-84.8845,"wma",""],["Holly Fork Creek Refuge",36.3512,-88.2301,"ref",""],["Whites Mill WMA",35.7359,-83.8823,"wma",""],["Forestry Work Base",36.0316,-89.3452,"wma",""],["Norris Lake Remote Tracts",36.3598,-83.9238,"wma",""],["Cowan Marsh PHA",35.1656,-86.023,"wma",""],["Candies Creek WMA",35.3147,-84.8471,"wma",""],["Lytle Creek Refuge",35.7998,-86.3501,"ref",""],["Mill Creek Bottoms Refuge",36.1345,-86.7149,"ref",""],["Clinch River Access - Gallaher",35.9062,-84.3965,"ramp",""],["Whites Creek PHA",35.7915,-84.7472,"wma",""],["Reelfoot WMA - Sediment, FWS",36.4519,-89.302,"wma",""],["Watts Barr Lake Remote Tracts",35.7766,-84.6041,"wma",""],["Rogers Creek WMA",35.3556,-84.8221,"wma",""],["Fort Loudon Lake Remote Tracts",35.8365,-84.0753,"wma",""],["Centennial Wilderness WMA",35.8433,-85.2974,"wma",""],["Bellamy Cave Wildlife Refuge",36.4956,-87.5717,"ref",""],["Wolf River WMA - Stream Restoration",35.0263,-89.2835,"wma",""],["Springfield Fish Hatchery",36.5401,-86.8153,"wma",""],["Catoosa WMA - Nelson",36.0575,-84.6903,"wma",""],["Gooch WMA - Mitigation-111",36.2604,-89.0723,"wma",""],["Reelfoot WMA - Small Lake",36.4065,-89.404,"wma",""],["Catoosa Ridge Refuge LE Area",36.1345,-85.0211,"ref",""],["AEDC WMA - Safety Zone",35.2952,-86.0558,"wma",""],["Mitigation Tract - COE - Obion",36.2047,-88.8468,"wma",""],["Walters Bridge Access",36.041,-83.2582,"ramp",""],["FOP Youth Camp Refuge",36.2821,-86.553,"ref",""],["Gooch WMA - Mitigation-104",36.2258,-89.1717,"wma",""],["Gooch WMA - Mitigation-101",36.2193,-89.1869,"wma",""],["Mullins Island WMA",36.167,-83.1851,"wma",""],["Henderson Swamp PHA",36.2765,-82.5794,"wma",""],["Ford Swamp Refuge",36.0841,-83.2752,"ref",""],["Gooch WMA - Mitigation-119",36.2739,-89.0625,"wma",""],["Gooch WMA - Mitigation-11",36.2634,-89.0542,"wma",""],["Cottonport WMA",35.4888,-84.8888,"wma",""],["Gooch WMA  - Mitigation-120",36.2187,-89.1903,"wma",""],["Chattanooga Wetlands Mitigation",35.0138,-85.3001,"wma",""],["Sugar Tree",35.4496,-84.942,"wma",""],["Cummins Falls",36.2571,-85.5661,"wma",""],["Miller Island SFA",36.2038,-84.0942,"wma",""],["Ellington Agricultural Center - TWRA Nashville Office",36.0634,-86.7428,"wma",""],["Thompson Easement - Nature Conservancy",35.0075,-86.1363,"wma",""],["Indian Creek Watershed Dam 501",36.3785,-89.3494,"wma",""],["Selecman - New Boundary For Catoosa",36.0272,-84.7825,"wma",""],["Reelfoot WMA - Lake, University Of Tennessee",36.4018,-89.3342,"wma",""],["Wolftever Creek",35.1387,-85.0744,"wma",""],["Gooch WMA - Mitigation-117",36.2724,-89.0796,"wma",""],["Lonesome Valley",36.4805,-83.6776,"wma",""],["Gooch WMA - Mitigation-113",36.2649,-89.065,"wma",""],["Patty Bridge Access",35.2233,-84.6475,"ramp",""],["Loosahatchie Refuge",35.2626,-90.0186,"ref",""],["Gooch WMA  - Mitigation-10",36.2265,-89.1671,"wma",""],["Gooch WMA - Mitigation-108",36.2383,-89.1271,"wma",""],["Maness Swamp Refuge - Mitigation-382",36.1879,-88.9079,"ref",""],["Circle Park",36.3013,-83.2909,"wma",""],["Garrison",35.4533,-84.9893,"wma",""],["Tosh Reno Access",35.7971,-85.5378,"ramp",""],["Orchard Bog",36.506,-81.9454,"wma",""],["Savannah Bridge",35.2258,-88.2623,"wma",""],["Lowes Ferry",35.8481,-84.0791,"wma",""],["Clinch River Access - Foust",36.192,-84.1178,"ramp",""],["Shady Grove",35.7861,-84.1162,"wma",""],["Shelton Ferry WMA - Lease",36.4199,-87.2918,"wma",""],["Stokley - Mt Roosevelt",35.8809,-84.7284,"wma",""],["Kidwell Ridge",36.24,-83.3801,"wma",""],["Reelfoot WMA -  Spillway",36.3498,-89.4087,"wma",""],["Big Cypress Tree - Obion",36.2088,-88.8907,"wma",""],["Old Highway 23",36.2978,-83.8029,"wma",""],["Mossy Creek Refuge",36.1277,-83.4981,"ref",""],["Caney Fork Access - Hale Tract",36.1011,-85.8366,"ramp",""],["TWRA Region 4 Office",36.2582,-83.2845,"wma",""],["Hampton Crossroads PHA",36.0483,-85.5004,"wma",""],["Doe Creek",35.3858,-88.1958,"wma",""],["Washington Ferry WMA",35.5418,-84.8835,"wma",""],["Lakeview",35.7419,-84.424,"wma",""],["Waterbury Refuge",35.2,-89.9272,"ref",""],["Walters Bridge",36.0486,-83.2615,"wma",""],["Burhans Cave",34.9917,-85.5072,"wma",""],["Beech Grove Access",36.3696,-83.4591,"ramp",""],["Murfree Springs Refuge",35.8396,-86.39,"ref",""],["Mill Creek",36.2544,-83.9892,"wma",""],["Erwin Fish Hatchery",36.1288,-82.4242,"wma",""],["Lillards Mill River Access",35.5851,-86.7873,"ramp",""],["Nickajack Cave Refuge",34.9929,-85.6148,"ref",""],["Cox Branch",36.3033,-84.1612,"wma",""],["Shoal Creek Access",35.022,-87.5792,"ramp",""],["Surgoinsville - Holston River",36.467,-82.8522,"wma",""],["Kentucky Lake Remote Tracts",35.665,-87.9877,"wma",""],["Dark Hollow",36.2524,-83.9445,"wma",""],["Holston River Access",36.4163,-82.6025,"ramp",""],["Hwy 58 Bridge",35.3715,-84.9088,"wma",""],["Yanahli WMA - ROW",35.6125,-86.9972,"wma",""],["Big Sandy WMA Workbase",36.2333,-88.092,"wma",""],["Clinch River Access 4",36.5813,-83.0057,"ramp",""],["Lee Pike",35.3567,-85.0626,"wma",""],["Gooch WMA - Mitigation-102",36.2201,-89.1829,"wma",""],["Pecan Point",35.1407,-85.162,"wma",""],["Brodies Landing",35.7165,-88.0384,"wma",""],["Gooch WMA - Mitigation-121",36.2588,-89.0774,"wma",""],["Cherokee Heights",35.7288,-88.0422,"wma",""],["Reelfoot National Wildlife Refuge - National Natural Landmark",36.4118,-89.3624,"ref",""],["Kenton Work Base",36.2022,-89.031,"wma",""],["North Cumberland WMA - Lowe",36.1562,-84.3735,"wma",""],["Columbia Greenway",35.6187,-87.0252,"wma",""],["Cherokee Lake Remote Tracts",36.2653,-83.4063,"wma",""],["Prairie Creek",35.1858,-85.1655,"wma",""],["Vincent Road Ramp",35.1324,-85.1603,"ramp",""],["Youngs Creek",35.8867,-84.4679,"wma",""],["Davis Creek",36.4228,-83.9584,"wma",""],["Birdsong Creek",35.9655,-88.0504,"wma",""],["Suck Creek",35.1101,-85.3653,"wma",""],["Caryville Rd Easement",36.2957,-84.261,"wma",""],["Clinch River Access 1",36.5063,-83.238,"ramp",""],["TVA Transfer",35.1638,-85.083,"wma",""],["Little Emory",35.9594,-84.4788,"wma",""],["Parcel 2",35.4806,-84.9552,"wma",""],["Reelfoot WMA - Lake, Hamilton Hwy 22",36.4001,-89.3336,"wma",""],["Bear Creek",36.2885,-85.2254,"wma",""],["Bordeaux Heronry Refuge",36.2144,-86.8193,"ref",""],["Dallas Hollow",35.2743,-85.144,"wma",""],["Smiths Shoals Branch",36.4605,-82.4591,"wma",""],["Kyles Ford WMA - Clinch River Access 2",36.5716,-83.0393,"ramp",""],["Cane Creek",35.7332,-84.6668,"wma",""],["Olen Marshall Access",36.2675,-83.2847,"ramp",""],["Porters Chapel Rd Boat Ramp",36.6242,-87.0094,"ramp",""],["Sycamore Creek",36.412,-83.5087,"wma",""],["TWRA Region 3 Office",35.971,-85.0265,"wma",""],["CWD Incinerator Site",35.6754,-88.7436,"wma",""],["Nolichucky River Access",36.0838,-82.9949,"ramp",""],["Cold Branch",36.0458,-87.8547,"wma",""],["Clinch River Access",36.5772,-82.9866,"ramp",""],["Soddy Creek",35.2942,-85.1495,"wma",""],["Lambdin Branch",36.2412,-83.4401,"wma",""],["Misty Cove Ramp - Old Hickory",36.3205,-86.2894,"ramp",""],["Collins River Access",35.6754,-85.7089,"ramp",""],["Tigrett WMA - Easement",35.9888,-89.2181,"wma",""],["Jenkins Bog",36.5114,-81.9472,"wma",""],["Pond Creek",35.744,-84.4357,"wma",""],["Bettys Island Access",36.1477,-85.8387,"ramp",""],["Prices Creek East - Hiwassee",35.3631,-84.8632,"wma",""],["Cooks Valley",36.5112,-82.4936,"wma",""],["Prices Creek West - Hiwassee",35.3607,-84.8598,"wma",""],["Tate Springs",36.337,-83.3479,"wma",""],["Fishermans Cove",36.2618,-84.0391,"wma",""],["Georges Creek",35.8403,-84.0053,"wma",""],["Grays Ferry",35.3435,-84.8529,"wma",""],["Dogwood",35.7786,-84.4363,"wma",""],["Bennetts Lake",35.08,-85.5374,"wma",""],["Rowden Branch",35.6916,-84.697,"wma",""],["Airport",36.469,-82.3689,"wma",""],["Long Hollow Rd",36.4804,-83.7355,"wma",""],["Cave Creek",35.7814,-84.4106,"wma",""],["Caney Fork Access - Crosslin",36.1846,-85.9072,"ramp",""],["Adams Boat Ramp",36.5888,-87.0866,"ramp",""],["Ferguson Branch",35.793,-84.6911,"wma",""],["Fairview",36.4635,-82.3603,"wma",""],["Harrison",35.1288,-85.1366,"wma",""],["Tims Ford - Access",35.1991,-86.1189,"ramp",""],["Collins River Access - Kings Ramp",35.8001,-85.6427,"ramp",""],["Watts Creek",35.5996,-84.769,"wma",""],["Douglas Lake Remote Tracts",35.9888,-83.3743,"wma",""],["Cool Branch",36.3447,-83.6126,"wma",""],["Iles Road",35.3776,-85.0887,"wma",""],["Wolf River WMA - Turner/Rus Dun - Easement",35.0532,-89.5932,"wma",""],["Island View",35.2925,-85.0674,"wma",""],["Richland Creek Access",35.2511,-87.0847,"ramp",""],["County Line Rd",36.319,-83.2779,"wma",""],["Bear Branch",35.3838,-85.0133,"wma",""],["Browns Church",35.8351,-84.6258,"wma",""],["Quarry Bog",36.5294,-81.9181,"wma",""],["Aquatic Mussel Research Center",36.3152,-86.4032,"wma",""],["Quarryville",36.364,-83.1642,"wma",""],["Bell Cove",35.8442,-84.5312,"wma",""],["KOA",35.8375,-84.5924,"wma",""],["Rainbow Bridge",36.4733,-82.3163,"wma",""],["Fullen Farms Ramp",35.7574,-89.7953,"ramp",""],["Gooch WMA - Mitigation-126-1",36.2607,-89.0518,"wma",""],["Blevins Bend Boat Access",36.3332,-82.2709,"ramp",""],["Stewman Creek",35.3942,-88.1369,"wma",""],["Vales Mill Road Access",35.1944,-87.0631,"ramp",""],["Straight Creek",36.3824,-83.6721,"wma",""],["Crooked Creek",36.2285,-87.963,"wma",""],["Gleason Tower",36.2036,-88.6402,"wma",""],["Twin Churches",36.2745,-83.3786,"wma",""],["Wolf River WMA - TDOT ROW",35.0677,-89.6401,"wma",""],["Eva - Highbank",36.0632,-87.9975,"wma",""],["De Vault Bridge",36.392,-82.3572,"wma",""],["Gambles Cove",35.8839,-84.5325,"wma",""],["Mississippi River Access - Kent Ford Ramp",36.1136,-89.599,"ramp",""],["Eva",36.0651,-88.0005,"wma",""],["Paul Edgmon Boating Access Area",35.0129,-86.9955,"ramp",""],["German Creek",36.3069,-83.3488,"wma",""],["Shady Park PHA - ROW",36.6103,-86.6063,"wma",""],["Centers Ferry",35.8861,-84.4883,"wma",""],["Anderson Tully Storage Shed",35.6916,-89.699,"wma",""],["Sugar Hollow",36.3474,-84.0474,"wma",""],["Roddy",35.7637,-84.763,"wma",""],["Hilton Island",36.5727,-82.9378,"wma",""],["Blythe Ferry",35.4178,-85.0106,"wma",""],["Suee Creek",35.5795,-84.7929,"wma",""],["Caney Creek",36.3858,-83.085,"wma",""],["Whitman Hollow",36.3195,-84.0919,"wma",""],["Wanns Branch East",35.6523,-84.7417,"wma",""],["Reelfoot WMA - Boat Access",36.3706,-89.3776,"ramp",""],["Nina",36.0529,-83.3194,"wma",""],["Gooch WMA - National Ecological Foundation Easement",36.2903,-89.0412,"wma",""],["Caney Creek WB",36.3861,-83.0838,"wma",""],["Elk River Access",35.0462,-86.8882,"ramp",""],["Wolf River WMA - Easement",35.0601,-89.5992,"wma",""],["Foothills WMA - Easement",35.6295,-83.9533,"wma",""],["Dismap Bluff",36.0942,-84.0923,"wma",""],["Dodson Creek",36.3167,-83.7233,"wma",""],["Soddy Creek - TVA",35.2971,-85.1494,"wma",""],["Open Lake Firetower",35.7601,-89.6695,"wma",""],["Ware Branch",35.2625,-85.0788,"wma",""],["Cummins Falls - Easement",36.2554,-85.5611,"wma",""],["Johnson Creek",35.8218,-84.4843,"wma",""],["Earls Hollow",36.4977,-83.7047,"wma",""],["Myers Cove Access",35.6183,-85.6846,"ramp",""],["Hog Back Ridge",35.7625,-84.6987,"wma",""],["Kyker Bottoms Refuge - Easement",35.6038,-84.1053,"ref",""],["Camp Creek",36.4173,-83.7733,"wma",""],["Stock Creek",35.8704,-83.9436,"wma",""],["Spencer Boat Access",35.8208,-85.4619,"ramp",""],["Kyker Bottoms Refuge - Right Of Way",35.6146,-84.1163,"ref",""],["Saltillo",35.376,-88.2033,"wma",""],["Columbia Greenway - Easement",35.6188,-87.0249,"wma",""],["Adams Firetower",36.5578,-87.1053,"wma",""],["Tims Ford - Office",35.2004,-86.1215,"wma",""],["Dyersburg Firetower",36.0648,-89.4967,"wma",""],["Pea Ridge WMA - Easement",35.9312,-85.9417,"wma",""],["Bryd Branch",36.1363,-83.4947,"wma",""],["Cox Farms - Permanant Easement",36.273,-89.0837,"wma",""],["North Cumberland WMA - Cell Tower",36.3697,-84.1967,"wma",""],["Laurel Bluff",35.7987,-84.5103,"wma",""],["Turkey Creek",36.2521,-83.2875,"wma",""],["Mt Roosevelt WMA Fire Tower",35.8664,-84.7144,"wma",""],["Hop-In Boat Ramp",35.4599,-89.099,"ramp",""],["Rossville Boat Ramp",35.055,-89.5401,"ramp",""],["West Danville",36.2948,-87.9691,"wma",""],["Beech Creek",35.6183,-88.0435,"wma",""],["Gallagher Creek",35.7755,-84.1365,"wma",""],["Germantown Hill Tower Site",36.2856,-86.8725,"wma",""],["AEDC WMA - Managers Residence",35.3216,-86.036,"wma",""],["Anthony Hill Tower Site",35.1081,-87.0574,"wma",""],["Oak Grove",36.302,-83.3222,"wma",""],["Clinch River Easement",36.1919,-84.1172,"wma",""],["Wanns Branch West",35.653,-84.7524,"wma",""],["Mingo Swamp WMA - Easement",35.1734,-86.2005,"wma",""],["Cherokee Dam",36.1774,-83.4888,"wma",""],["Mourneys Cove",35.8335,-84.5358,"wma",""],["Sale Creek - TVA",35.3787,-85.092,"wma",""],["Boone Lake Remote Tracts",36.4782,-82.3685,"wma",""],["Bruton Branch Recreation Area",35.0729,-88.1948,"wma",""],["Pickwick Landing State Park",35.0729,-88.1948,"wma",""],["Laurel Hill WMA - White Easement",35.3264,-87.5249,"wma",""],["Hunters Bridge Access",36.3682,-82.1687,"ramp",""],["White Oak WMA - Easement",35.3648,-88.3395,"wma",""],["Wagner Rd Access",36.3697,-82.2977,"ramp",""],["Headwaters WMA - Easement",35.8348,-85.952,"wma",""],["Yanahli WMA - Easement",35.5192,-86.9415,"wma",""],["Clinch River Access 3",36.505,-83.2416,"ramp",""],["Cedar Creek",36.2785,-83.2317,"wma",""],["Quarryville Parcel 3",36.3626,-83.1624,"wma",""],["Duck River Access - Hurricane Mills",35.9317,-87.7474,"ramp",""],["Richland Creek - TDOT Bridge Access",35.2106,-87.101,"ramp",""],["Powell Chapel",35.1264,-88.8139,"wma",""],["Shoun Hollow",36.2944,-84.1313,"wma",""],["Asheville Hwy Access",36.0162,-83.8279,"ramp",""],["Pilot Knob",36.0859,-87.9738,"wma",""],["Saltillo 30 Ft Easement",35.3762,-88.2031,"wma",""],["Laurel Hill WMA - Easement",35.3836,-87.4704,"wma",""],["Morristown Fish Hatchery - Easement",36.1958,-83.1753,"wma",""],["Alder Springs",36.3567,-83.9973,"wma",""],["Beaverdam Ramp",36.0629,-88.026,"ramp",""],["Mattie Randolph",36.2764,-84.1475,"wma",""],["Leatherwood Cove Access",36.3768,-87.9639,"ramp",""],["Bards Creek Refuge",36.5601,-87.9109,"ref",""],["Hatchie Unit 1",35.4264,-89.079,"wma",""],["Hatchie Unit 2",35.364,-89.0279,"wma",""],["McKinley Branch",35.5224,-84.8663,"wma",""],["Middle Fork Forked Deer Refuge",35.7557,-88.8651,"ref",""],["Rocky Fork WMA",36.0682,-82.6432,"wma",""],["South Cherokee WMA",35.5437,-84.0035,"wma",""],["TWRA Region 1 Office",35.6319,-88.7159,"wma",""],["Watts Bar",35.811,-84.6611,"wma",""],["Kirby Pocket Ramp (Reelfoot Lake)",36.3962,-89.3401,"ramp",""],["Springville Pumphouse Ramp (Kentucky Reservoir)",36.2986,-88.1448,"ramp",""],["Gray's Camp Ramp (Reelfoot Lake)",36.4549,-89.3612,"ramp",""],["Barkley Unit 1 Boat Ramp Ramp (TWRA)",36.5123,-87.8507,"ramp",""],["Gooch Waterfowl Access Ramp (TWRA)",36.2292,-89.1869,"ramp",""],["West Sandy Waterfowl Access Ramp (TWRA)",36.2957,-88.1602,"ramp",""],["Gin Creek Waterfowl Access Ramp (TWRA)",36.2073,-88.1436,"ramp",""],["Clark Hill Boat Ramp Ramp (Woods Reservior)",35.3157,-85.9948,"ramp",""]].map(([name, lat, lon, kind, slug]) => ({ name, lat, lon, kind, slug }));
+
+    // ==================== OFFICIAL STATEWIDE TN WATERFOWL BLINDS (766 GPS SITES) ====================
+    // Sources: TWRA ArcGIS WaterfowlBlinds + ReelfootPermanentJune2023 — [wma, blindNum, lat, lon, tierCode]
+    // tierCode: 1=Tier 1 Draw, 2=Tier 2 TWRA Blind, 3=Temp Stake, 4=Reelfoot Perm, 5=Handicap Blind
+    const TWRA_BLINDS = [["Old Hickory \u00b7 Unit 1","0",36.33388,-86.24232,1],["Old Hickory \u00b7 Unit 1","1",36.34282,-86.23853,1],["Old Hickory \u00b7 Unit 1","4",36.33173,-86.24343,1],["Old Hickory \u00b7 Unit 1","8",36.30332,-86.26487,5],["Old Hickory \u00b7 Unit 1","9",36.32121,-86.27142,1],["Old Hickory \u00b7 Unit 1","10",36.32369,-86.26859,1],["Old Hickory \u00b7 Unit 1","11",36.32385,-86.26223,1],["Old Hickory \u00b7 Unit 1","12",36.32064,-86.26593,1],["Old Hickory \u00b7 Unit 1","13",36.32279,-86.26532,1],["Old Hickory \u00b7 Unit 1","14",36.31745,-86.26695,1],["Old Hickory \u00b7 Unit 1","15",36.3352,-86.2631,1],["Old Hickory \u00b7 Unit 1","16",36.33918,-86.2378,1],["Old Hickory \u00b7 Unit 1","17",36.32763,-86.26955,1],["Old Hickory \u00b7 Unit 1","18",36.32995,-86.26837,1],["Old Hickory \u00b7 Unit 1","19",36.33273,-86.2679,1],["Old Hickory \u00b7 Unit 1","20",36.33082,-86.26562,1],["Old Hickory \u00b7 Unit 1","21",36.32923,-86.27245,1],["Old Hickory \u00b7 Unit 1","22",36.3323,-86.27135,1],["Old Hickory \u00b7 Unit 1","23",36.33558,-86.27043,1],["Old Hickory \u00b7 Unit 1","24",36.33788,-86.26979,2],["Old Hickory \u00b7 Unit 1","25",36.34029,-86.26942,2],["Old Hickory \u00b7 Unit 1","26",36.34165,-86.27037,2],["Old Hickory \u00b7 Unit 1","27",36.34382,-86.27123,2],["Old Hickory \u00b7 Unit 1","28",36.34597,-86.27383,2],["Old Hickory \u00b7 Unit 1","29",36.34747,-86.27757,2],["Old Hickory \u00b7 Unit 1","31",36.32343,-86.29172,1],["Old Hickory \u00b7 Unit 1","32",36.33873,-86.29202,1],["Old Hickory \u00b7 Unit 1","33",36.33443,-86.29423,1],["Old Hickory \u00b7 Unit 1","35",36.33027,-86.29435,1],["Old Hickory \u00b7 Unit 1","36",36.31943,-86.2937,1],["Old Hickory \u00b7 Unit 1","39",36.3277,-86.29382,1],["Old Hickory \u00b7 Unit 1","40",36.31427,-86.3022,1],["Old Hickory \u00b7 Unit 1","41",36.3143,-86.30495,1],["Old Hickory \u00b7 Unit 1","42",36.31685,-86.31192,1],["Old Hickory \u00b7 Unit 1","43",36.31712,-86.30375,1],["Old Hickory \u00b7 Unit 1","44",36.31907,-86.30613,1],["Old Hickory \u00b7 Unit 1","46",36.32157,-86.30672,1],["Old Hickory \u00b7 Unit 1","47",36.31402,-86.31372,1],["Old Hickory \u00b7 Unit 1","48",36.31475,-86.3172,1],["Old Hickory \u00b7 Unit 1","49",36.31957,-86.31873,1],["Old Hickory \u00b7 Unit 1","50",36.31998,-86.32615,1],["Old Hickory \u00b7 Unit 1","51",36.31962,-86.32312,1],["Old Hickory \u00b7 Unit 1","52",36.32145,-86.32423,1],["Old Hickory \u00b7 Unit 1","53",36.31562,-86.32672,1],["Old Hickory \u00b7 Unit 1","55",36.31745,-86.33425,1],["Old Hickory \u00b7 Unit 1","57",36.31535,-86.33758,1],["Old Hickory \u00b7 Unit 1","58",36.30978,-86.3461,1],["Old Hickory \u00b7 Unit 1","59",36.31083,-86.34918,1],["Old Hickory \u00b7 Unit 1","64",36.31385,-86.36037,1],["Old Hickory \u00b7 Unit 1","65",36.3122,-86.35953,1],["Old Hickory \u00b7 Unit 1","66",36.32422,-86.35673,1],["Old Hickory \u00b7 Unit 1","67",36.32264,-86.35206,1],["Old Hickory \u00b7 Unit 1","68",36.32485,-86.35062,1],["Old Hickory \u00b7 Unit 1","69",36.32897,-86.34833,1],["Old Hickory \u00b7 Unit 1","70",36.32967,-86.35367,1],["Old Hickory \u00b7 Unit 1","71",36.32987,-86.35045,1],["Old Hickory \u00b7 Unit 1","72",36.30513,-86.36192,1],["Old Hickory \u00b7 Unit 1","73",36.33197,-86.34953,1],["Old Hickory \u00b7 Unit 1","74",36.33537,-86.34777,1],["Old Hickory \u00b7 Unit 1","75",36.33373,-86.3514,1],["Old Hickory \u00b7 Unit 1","77",36.33783,-86.34933,1],["Old Hickory \u00b7 Unit 1","78",36.35846,-86.35722,1],["Old Hickory \u00b7 Unit 1","79",36.34204,-86.34836,1],["Old Hickory \u00b7 Unit 1","80",36.35607,-86.35305,1],["Old Hickory \u00b7 Unit 1","81",36.34795,-86.35368,1],["Old Hickory \u00b7 Unit 1","82",36.34915,-86.35268,1],["Old Hickory \u00b7 Unit 1","83",36.35223,-86.35735,1],["Old Hickory \u00b7 Unit 1","84",36.35153,-86.34823,1],["Old Hickory \u00b7 Unit 1","85",36.35538,-86.36685,1],["Old Hickory \u00b7 Unit 1","86",36.35363,-86.36703,1],["Old Hickory \u00b7 Unit 1","88",36.3526,-86.3712,1],["Old Hickory \u00b7 Unit 1","89",36.35227,-86.38195,1],["Old Hickory \u00b7 Unit 1","90",36.3506,-86.37353,1],["Old Hickory \u00b7 Unit 1","91",36.35037,-86.38008,1],["Old Hickory \u00b7 Unit 1","92",36.34867,-86.38303,1],["Old Hickory \u00b7 Unit 1","93",36.33783,-86.3834,1],["Old Hickory \u00b7 Unit 1","96",36.3373,-86.3881,1],["Old Hickory \u00b7 Unit 1","98",36.33307,-86.38535,1],["Old Hickory \u00b7 Unit 1","99",36.32345,-86.38638,1],["Old Hickory \u00b7 Unit 1","100",36.32536,-86.41967,1],["Old Hickory \u00b7 Unit 1","101",36.31698,-86.38769,1],["Old Hickory \u00b7 Unit 1","102",36.30742,-86.3967,1],["Old Hickory \u00b7 Unit 1","103",36.32473,-86.42407,1],["Old Hickory \u00b7 Unit 1","104",36.33148,-86.41965,1],["Old Hickory \u00b7 Unit 1","105",36.32465,-86.38217,1],["Old Hickory \u00b7 Unit 1","106",36.28287,-86.31272,1],["Old Hickory \u00b7 Unit 1","107",36.31182,-86.3423,1],["Old Hickory \u00b7 Unit 1","108",36.32805,-86.38556,1],["Old Hickory \u00b7 Unit 1","111",36.32207,-86.41982,1],["Old Hickory \u00b7 Unit 1","A",36.30413,-86.26795,3],["Old Hickory \u00b7 Unit 1","B",36.30667,-86.27315,3],["Old Hickory \u00b7 Unit 1","C",36.32497,-86.29595,3],["Old Hickory \u00b7 Unit 1","D",36.31898,-86.29642,3],["Old Hickory \u00b7 Unit 1","E",36.31577,-86.2973,3],["Old Hickory \u00b7 Unit 1","F",36.31538,-86.31052,3],["Old Hickory \u00b7 Unit 1","G",36.31672,-86.31492,3],["Old Hickory \u00b7 Unit 1","H",36.32007,-86.33013,3],["Old Hickory \u00b7 Unit 1","J",36.31313,-86.34293,3],["Old Hickory \u00b7 Unit 1","K",36.28428,-86.44272,3],["Old Hickory \u00b7 Unit 1","L",36.30815,-86.34273,3],["Old Hickory \u00b7 Unit 1","M",36.31862,-86.35389,3],["Old Hickory \u00b7 Unit 1","N",36.34551,-86.37701,3],["Old Hickory \u00b7 Unit 1","O",36.32729,-86.26289,3],["Old Hickory \u00b7 Unit 1","P",36.32243,-86.29548,3],["Old Hickory \u00b7 Unit 2","0",36.32379,-86.46939,1],["Old Hickory \u00b7 Unit 2","1",36.31857,-86.46975,1],["Old Hickory \u00b7 Unit 2","2",36.32093,-86.47164,1],["Old Hickory \u00b7 Unit 2","3",36.31764,-86.47515,1],["Old Hickory \u00b7 Unit 2","4",36.29448,-86.46503,1],["Old Hickory \u00b7 Unit 2","5",36.29824,-86.46332,1],["Old Hickory \u00b7 Unit 2","6",36.33659,-86.44395,1],["Old Hickory \u00b7 Unit 2","7",36.29778,-86.50208,1],["Old Hickory \u00b7 Unit 2","8",36.29358,-86.50601,1],["Old Hickory \u00b7 Unit 2","9",36.29136,-86.50714,1],["Old Hickory \u00b7 Unit 2","10",36.29247,-86.50262,1],["Old Hickory \u00b7 Unit 2","11",36.28751,-86.5068,1],["Old Hickory \u00b7 Unit 2","12",36.28721,-86.51898,1],["Old Hickory \u00b7 Unit 2","13",36.2835,-86.52106,1],["Old Hickory \u00b7 Unit 2","14",36.28893,-86.50871,1],["Old Hickory \u00b7 Unit 2","15",36.28594,-86.5322,1],["Old Hickory \u00b7 Unit 2","16",36.31262,-86.55347,1],["Old Hickory \u00b7 Unit 2","17",36.32536,-86.46689,1],["Old Hickory \u00b7 Unit 2","18",36.30347,-86.55823,1],["Old Hickory \u00b7 Unit 2","19",36.33145,-86.46745,1],["Old Hickory \u00b7 Unit 2","20",36.32714,-86.47343,1],["Old Hickory \u00b7 Unit 2","21",36.33453,-86.44553,1],["Old Hickory \u00b7 Unit 2","22",36.32324,-86.47447,1],["Old Hickory \u00b7 Unit 2","23",36.32561,-86.45592,1],["Old Hickory \u00b7 Unit 2","24",36.29161,-86.53595,1],["Old Hickory \u00b7 Unit 2","25",36.30346,-86.50539,1],["Old Hickory \u00b7 Unit 2","27",36.28446,-86.5064,1],["Old Hickory \u00b7 Unit 2","28",36.26076,-86.51413,1],["Old Hickory \u00b7 Unit 2","30",36.29128,-86.53014,1],["Old Hickory \u00b7 Unit 2","31",36.27022,-86.63597,1],["Old Hickory \u00b7 Unit 2","32",36.24825,-86.60004,1],["Old Hickory \u00b7 Unit 2","33",36.29134,-86.46159,1],["Old Hickory \u00b7 Unit 2","34",36.29627,-86.45208,1],["Old Hickory \u00b7 Unit 2","35",36.33186,-86.48116,1],["Old Hickory \u00b7 Unit 2","37",36.28226,-86.63111,1],["Old Hickory \u00b7 Unit 2","38",36.30402,-86.53469,1],["Old Hickory \u00b7 Unit 2","39",36.30871,-86.55608,1],["Old Hickory \u00b7 Unit 2","40",36.31713,-86.49275,1],["Old Hickory \u00b7 Unit 2","41",36.31739,-86.48457,1],["Old Hickory \u00b7 Unit 2","43",36.32994,-86.4554,1],["Old Hickory \u00b7 Unit 2","44",36.28146,-86.6522,1],["Old Hickory \u00b7 Unit 2","45",36.26638,-86.63572,1],["Old Hickory \u00b7 Unit 2","46",36.28275,-86.53806,1],["Old Hickory \u00b7 Unit 2","47",36.25202,-86.57209,1],["Reelfoot","RD1",36.39261,-89.41111,1],["Reelfoot","R002",36.45679,-89.3478,4],["Reelfoot","RD2",36.41489,-89.3885,1],["Reelfoot","RD3",36.41622,-89.38008,1],["Reelfoot","RD4",36.41919,-89.37558,1],["Reelfoot","R005",36.45549,-89.35129,4],["Reelfoot","RD5",36.41619,-89.38569,1],["Reelfoot","R007",36.47891,-89.31965,4],["Reelfoot","RD7",36.4495,-89.36378,1],["Reelfoot","R008",36.40324,-89.41942,4],["Reelfoot","RD8",36.44694,-89.36461,2],["Reelfoot","R009",36.40509,-89.4211,4],["Reelfoot","RD9",36.45806,-89.34122,1],["Reelfoot","RD10",36.39378,-89.424,1],["Reelfoot","RD11",36.39636,-89.40842,1],["Reelfoot","R012",36.42969,-89.37685,4],["Reelfoot","R013",36.39137,-89.35889,4],["Reelfoot","R014",36.3975,-89.38302,4],["Reelfoot","RD14",36.46394,-89.33111,1],["Reelfoot","R015",36.41515,-89.3596,4],["Reelfoot","RD15",36.39675,-89.36461,2],["Reelfoot","R016",36.41378,-89.36005,4],["Reelfoot","RD16",36.39625,-89.36161,1],["Reelfoot","R017",36.42619,-89.37861,4],["Reelfoot","RD18",36.47425,-89.34022,1],["Reelfoot","R019",36.47849,-89.31819,4],["Reelfoot","R021",36.40139,-89.39389,4],["Reelfoot","RD21",36.41319,-89.38389,1],["Reelfoot","R022",36.40485,-89.38682,4],["Reelfoot","RD22",36.39731,-89.34844,1],["Reelfoot","R023",36.40561,-89.34927,4],["Reelfoot","RD23",36.47344,-89.32406,1],["Reelfoot","RD24",36.43172,-89.36608,1],["Reelfoot","R025",36.47953,-89.3206,4],["Reelfoot","RD25",36.39528,-89.43031,1],["Reelfoot","RD26",36.38364,-89.37561,1],["Reelfoot","R027",36.38635,-89.38347,4],["Reelfoot","RD27",36.39033,-89.37203,1],["Reelfoot","RD28",36.40983,-89.35942,1],["Reelfoot","R029",36.37999,-89.3863,4],["Reelfoot","RD29",36.41539,-89.36231,1],["Reelfoot","R030",36.37877,-89.39267,4],["Reelfoot","RD30",36.38956,-89.41211,1],["Reelfoot","R031",36.41193,-89.39055,4],["Reelfoot","RD31",36.40486,-89.374,1],["Reelfoot","RD32",36.47658,-89.32764,1],["Reelfoot","RD33",36.38283,-89.38681,1],["Reelfoot","RD34",36.37386,-89.40564,1],["Reelfoot","R035",36.47674,-89.33889,4],["Reelfoot","RD35",36.39403,-89.42769,1],["Reelfoot","RD36",36.40603,-89.36856,2],["Reelfoot","R037",36.45153,-89.35215,4],["Reelfoot","RD37",36.40911,-89.37625,1],["Reelfoot","R038",36.42514,-89.38795,4],["Reelfoot","RD38",36.41469,-89.38219,1],["Reelfoot","R039",36.42261,-89.38791,4],["Reelfoot","RD39",36.41133,-89.36031,1],["Reelfoot","R040",36.39288,-89.38919,4],["Reelfoot","RD40",36.41667,-89.37281,1],["Reelfoot","R041",36.40709,-89.39359,4],["Reelfoot","RD41",36.42364,-89.38542,1],["Reelfoot","R042",36.41449,-89.37192,4],["Reelfoot","RD42",36.38372,-89.40281,1],["Reelfoot","RD43",36.39061,-89.35247,1],["Reelfoot","R044",36.41259,-89.37616,4],["Reelfoot","RD44",36.43228,-89.37983,1],["Reelfoot","R045",36.47593,-89.33737,4],["Reelfoot","RD45",36.38925,-89.39061,1],["Reelfoot","R047",36.40762,-89.4021,4],["Reelfoot","RD47",36.40283,-89.38928,1],["Reelfoot","R048",36.47826,-89.3165,4],["Reelfoot","R049",36.4729,-89.33614,4],["Reelfoot","RD49",36.47364,-89.32908,1],["Reelfoot","R050",36.45406,-89.35394,4],["Reelfoot","RD51",36.43969,-89.385,1],["Reelfoot","R052",36.38915,-89.3986,4],["Reelfoot","RD52",36.46919,-89.33281,1],["Reelfoot","RD53",36.39469,-89.36983,1],["Reelfoot","R054",36.40942,-89.38109,4],["Reelfoot","RD54",36.40039,-89.35058,1],["Reelfoot","R055",36.40614,-89.37803,4],["Reelfoot","RD55",36.43606,-89.36739,2],["Reelfoot","R056",36.46051,-89.34108,4],["Reelfoot","RD56",36.41092,-89.39186,1],["Reelfoot","RD57",36.40903,-89.40403,1],["Reelfoot","R058",36.46784,-89.33702,4],["Reelfoot","RD58",36.45436,-89.34919,1],["Reelfoot","RD59",36.404,-89.34797,1],["Reelfoot","R060",36.40818,-89.40641,4],["Reelfoot","RD60",36.40142,-89.37814,2],["Reelfoot","R061",36.40989,-89.40732,4],["Reelfoot","RD61",36.38448,-89.39486,1],["Reelfoot","R062",36.40752,-89.4064,4],["Reelfoot","RD62",36.46321,-89.34179,1],["Reelfoot","R063",36.41959,-89.38924,4],["Reelfoot","RD63",36.41231,-89.37811,1],["Reelfoot","R064",36.423,-89.40349,4],["Reelfoot","RD64",36.43233,-89.3821,1],["Reelfoot","R065",36.3705,-89.40504,4],["Reelfoot","RD65",36.43051,-89.38154,1],["Reelfoot","RD66",36.41515,-89.4033,1],["Reelfoot","R067",36.38094,-89.40384,4],["Reelfoot","RD67",36.40964,-89.39487,1],["Reelfoot","R068",36.37837,-89.40732,4],["Reelfoot","RD68",36.42844,-89.38699,1],["Reelfoot","RD69",36.40659,-89.33792,1],["Reelfoot","RD70",36.39317,-89.41677,1],["Reelfoot","R071",36.39286,-89.36625,4],["Reelfoot","RD71",36.40347,-89.38065,1],["Reelfoot","RD72",36.40337,-89.40284,1],["Reelfoot","R073",36.39191,-89.38398,4],["Reelfoot","RD73",36.42649,-89.39071,1],["Reelfoot","R074",36.4063,-89.36275,4],["Reelfoot","RD74",36.41331,-89.39194,1],["Reelfoot","R075",36.41269,-89.36159,4],["Reelfoot","RD75",36.45851,-89.3433,1],["Reelfoot","R076",36.39404,-89.41652,4],["Reelfoot","RD76",36.39661,-89.42203,1],["Reelfoot","R077",36.3932,-89.41665,4],["Reelfoot","RD77",36.45341,-89.34747,1],["Reelfoot","RD78",36.4235,-89.38129,1],["Reelfoot","R079",36.40726,-89.35652,4],["Reelfoot","RD79",36.46676,-89.3294,1],["Reelfoot","R080",36.40921,-89.35617,4],["Reelfoot","RD80",36.42491,-89.38355,1],["Reelfoot","R081",36.40863,-89.3548,4],["Reelfoot","RD81",36.39891,-89.40117,1],["Reelfoot","R082",36.40351,-89.35249,4],["Reelfoot","RD82",36.47756,-89.315,1],["Reelfoot","R083",36.40664,-89.35367,4],["Reelfoot","RD83",36.42524,-89.3629,1],["Reelfoot","RD84",36.416,-89.39329,1],["Reelfoot","RD85",36.42823,-89.37944,1],["Reelfoot","RD86",36.45183,-89.35059,1],["Reelfoot","R087",36.43309,-89.3844,4],["Reelfoot","RD87",36.46193,-89.33742,1],["Reelfoot","R088",36.43066,-89.38734,4],["Reelfoot","RD88",36.39605,-89.39314,1],["Reelfoot","R089",36.42947,-89.38357,4],["Reelfoot","RD89",36.42269,-89.37684,1],["Reelfoot","RD90",36.43066,-89.38734,1],["Reelfoot","R091",36.47709,-89.33969,4],["Reelfoot","RD91",36.46784,-89.33702,1],["Reelfoot","R092",36.416,-89.39329,4],["Reelfoot","R094",36.47666,-89.32165,4],["Reelfoot","R095",36.47623,-89.32392,4],["Reelfoot","R100",36.40171,-89.3468,4],["Reelfoot","R101",36.41885,-89.36402,4],["Reelfoot","R102",36.39426,-89.34954,4],["Reelfoot","R105",36.38269,-89.38115,4],["Reelfoot","R106",36.47376,-89.33285,4],["Reelfoot","R108",36.41566,-89.40909,4],["Reelfoot","R109",36.41886,-89.4061,4],["Reelfoot","R110",36.38469,-89.4151,4],["Reelfoot","R111",36.39605,-89.39314,4],["Reelfoot","R112",36.41883,-89.3838,4],["Reelfoot","R113",36.38467,-89.4086,4],["Reelfoot","R114",36.42253,-89.36432,4],["Reelfoot","R116",36.42948,-89.36254,4],["Reelfoot","R119",36.46971,-89.33065,4],["Reelfoot","R120",36.43451,-89.38147,4],["Reelfoot","R121",36.43774,-89.38694,4],["Reelfoot","R122",36.41882,-89.39155,4],["Reelfoot","R124",36.42986,-89.3667,4],["Reelfoot","R125",36.47808,-89.32145,4],["Reelfoot","R126",36.47504,-89.31979,4],["Reelfoot","R127",36.40197,-89.38444,4],["Reelfoot","R128",36.37624,-89.37959,4],["Reelfoot","R129",36.3811,-89.40973,4],["Reelfoot","R130",36.42009,-89.40345,4],["Reelfoot","R134",36.47601,-89.3389,4],["Reelfoot","R135",36.46039,-89.34524,4],["Reelfoot","R137",36.42923,-89.36464,4],["Reelfoot","R141",36.41954,-89.38672,4],["Reelfoot","R143",36.47419,-89.33645,4],["Reelfoot","R144",36.46193,-89.33742,4],["Reelfoot","R146",36.41186,-89.38062,4],["Reelfoot","R149",36.42725,-89.38325,4],["Reelfoot","R152",36.41981,-89.3721,4],["Reelfoot","R155",36.42541,-89.36487,4],["Reelfoot","R156",36.40643,-89.34164,4],["Reelfoot","R157",36.42823,-89.37944,4],["Reelfoot","R158",36.44226,-89.36686,4],["Reelfoot","R159",36.42031,-89.37854,4],["Reelfoot","R160",36.39434,-89.37665,4],["Reelfoot","R161",36.40582,-89.34364,4],["Reelfoot","R162",36.40528,-89.34655,4],["Reelfoot","R163",36.40416,-89.34482,4],["Reelfoot","R164",36.45554,-89.34707,4],["Reelfoot","R165",36.44368,-89.36497,4],["Reelfoot","R166",36.37664,-89.38319,4],["Reelfoot","R169",36.48033,-89.32205,4],["Reelfoot","R171",36.37814,-89.39954,4],["Reelfoot","R173",36.46614,-89.3358,4],["Reelfoot","R174",36.46963,-89.33627,4],["Reelfoot","R176",36.42115,-89.38971,4],["Reelfoot","R178",36.47234,-89.33759,4],["Reelfoot","R179",36.39962,-89.38857,4],["Reelfoot","R181",36.40749,-89.38427,4],["Reelfoot","R183",36.38681,-89.3921,4],["Reelfoot","R185",36.42269,-89.37684,4],["Reelfoot","R186",36.42841,-89.3676,4],["Reelfoot","R188",36.42691,-89.36677,4],["Reelfoot","R189",36.39133,-89.39547,4],["Reelfoot","R192",36.46398,-89.33485,4],["Reelfoot","R193",36.47396,-89.33439,4],["West Sandy","WS01",36.29754,-88.15021,1],["West Sandy","WS02",36.30494,-88.17177,1],["West Sandy","WS03",36.2968,-88.15324,1],["West Sandy","WS04",36.29035,-88.15632,2],["West Sandy","WS05",36.29687,-88.15711,1],["West Sandy","WS06",36.29926,-88.15458,1],["West Sandy","WS08",36.30334,-88.15665,1],["West Sandy","WS10",36.30102,-88.16411,1],["West Sandy","WS11",36.29776,-88.16376,1],["West Sandy","WS12",36.2977,-88.16591,1],["West Sandy","WS13",36.29921,-88.16673,1],["West Sandy","WS14",36.29863,-88.17001,1],["West Sandy","WS15",36.29583,-88.17417,1],["West Sandy","WS16",36.29457,-88.16948,1],["West Sandy","WS17",36.293,-88.17116,1],["West Sandy","WS18",36.29256,-88.17571,1],["West Sandy","WS19",36.29102,-88.17673,1],["West Sandy","WS20",36.31621,-88.17612,1],["West Sandy","WS21",36.31228,-88.17805,1],["West Sandy","WS22",36.30571,-88.16637,1],["West Sandy","WS23",36.31125,-88.1724,1],["West Sandy","WS24",36.30737,-88.17436,1],["West Sandy","WS25",36.29426,-88.14982,2],["West Sandy","WS26",36.30799,-88.17873,1],["West Sandy","WS27",36.31433,-88.17372,1],["West Sandy","WS28",36.31869,-88.17816,1],["West Sandy","WS29",36.31944,-88.18247,1],["West Sandy","WS30",36.31574,-88.19232,1],["West Sandy","WS31",36.31979,-88.19064,1],["West Sandy","WS32",36.30141,-88.15574,1],["West Sandy","WS33",36.31576,-88.19971,1],["West Sandy","WS34",36.32109,-88.19851,1],["West Sandy","WS35",36.31951,-88.19635,1],["West Sandy","WS36",36.31885,-88.18658,1],["West Sandy","WS37",36.3046,-88.16399,1],["West Sandy","WS38",36.30941,-88.18212,1],["West Sandy","WS39",36.32329,-88.17489,1],["West Sandy","WS41",36.30483,-88.14951,1],["West Sandy","WS43",36.30675,-88.16944,1],["West Sandy","0123",36.31335,-88.19458,1],["West Sandy","0170",36.31357,-88.17598,1],["West Sandy","0173",36.29164,-88.15097,1],["West Sandy","0186",36.30122,-88.1725,1],["West Sandy","0189",36.27379,-88.18592,1],["West Sandy","0222",36.31523,-88.1813,1],["West Sandy","0333",36.30035,-88.17339,1],["West Sandy","1000",36.31742,-88.18981,1],["West Sandy","1006",36.29153,-88.15466,1],["West Sandy","1027",36.30242,-88.17475,1],["West Sandy","1061",36.296,-88.14835,1],["West Sandy","1073",36.316,-88.17382,1],["West Sandy","1075",36.31328,-88.19613,1],["West Sandy","1084",36.29776,-88.17183,1],["West Sandy","1093",36.31182,-88.18862,1],["West Sandy","1111",36.31392,-88.17924,1],["West Sandy","1116",36.3162,-88.19621,1],["West Sandy","1229",36.31074,-88.17953,1],["West Sandy","1239",36.30398,-88.16904,1],["West Sandy","1265",36.30334,-88.16625,1],["West Sandy","1286",36.30215,-88.16848,1],["West Sandy","1305",36.30109,-88.17454,1],["West Sandy","1313",36.31805,-88.19856,1],["West Sandy","1314",36.2917,-88.1576,1],["West Sandy","1326",36.31645,-88.18533,1],["West Sandy","1335",36.31199,-88.18567,1],["West Sandy","1337",36.29374,-88.15206,1],["West Sandy","1339",36.30955,-88.20213,1],["West Sandy","1340",36.30921,-88.19359,1],["West Sandy","1342",36.31648,-88.19409,1],["West Sandy","1360",36.28373,-88.18066,1],["West Sandy","1361",36.29135,-88.15273,1],["West Sandy","1506",36.31823,-88.20334,1],["West Sandy","1510",36.29249,-88.15625,1],["West Sandy","1609",36.30878,-88.17058,1],["West Sandy","1706",36.31603,-88.18334,1],["West Sandy","1707",36.31686,-88.18823,1],["West Sandy","1710",36.31046,-88.17598,1],["West Sandy","1810",36.32912,-88.17437,1],["West Sandy","1822",36.31053,-88.18473,1],["West Sandy","1901",36.30788,-88.19968,1],["West Sandy","1902",36.30933,-88.17736,1],["West Sandy","1912",36.30491,-88.20573,1],["West Sandy","2007",36.32064,-88.17693,1],["West Sandy","2200",36.29978,-88.15172,1],["West Sandy","2214",36.31937,-88.20096,1],["West Sandy","2404",36.30528,-88.20401,1],["West Sandy","2406",36.31951,-88.17575,1],["West Sandy","2409",36.31792,-88.18383,1],["West Sandy","2613",36.31453,-88.18319,1],["West Sandy","HC",36.30588,-88.17917,5],["Camden \u00b7 Unit 1","101",36.01965,-88.03163,1],["Camden \u00b7 Unit 1","102",36.02223,-88.02999,1],["Camden \u00b7 Unit 1","103",36.01764,-88.03062,1],["Camden \u00b7 Unit 1","104",36.02,-88.02811,2],["Camden \u00b7 Unit 1","106",36.02213,-88.0251,2],["Camden \u00b7 Unit 1","107",36.02021,-88.02467,2],["Camden \u00b7 Unit 1","108",36.01884,-88.02575,2],["Camden \u00b7 Unit 1","109",36.01756,-88.01913,1],["Camden \u00b7 Unit 1","110",36.01943,-88.01895,1],["Camden \u00b7 Unit 1","111",36.02604,-88.026,1],["Camden \u00b7 Unit 1","112",36.02675,-88.02076,1],["Camden \u00b7 Unit 1","113",36.02533,-88.01685,1],["Camden \u00b7 Unit 1","115",36.02596,-88.01086,1],["Camden \u00b7 Unit 1","116",36.02383,-88.01115,1],["Camden \u00b7 Unit 1","117",36.02052,-88.01238,1],["Camden \u00b7 Unit 1","118",36.02294,-88.00505,1],["Camden \u00b7 Unit 1","119",36.02101,-88.00734,1],["Camden \u00b7 Unit 1","120",36.0131,-88.01215,1],["Camden \u00b7 Unit 1","121",36.01218,-88.01018,1],["Camden \u00b7 Unit 1","122",36.00964,-88.01416,1],["Camden \u00b7 Unit 1","125",36.0077,-88.00999,1],["Camden \u00b7 Unit 1","126",36.00764,-88.01295,1],["Camden \u00b7 Unit 1","127",36.00571,-88.01298,1],["Camden \u00b7 Unit 1","128",36.00559,-88.01067,1],["Camden \u00b7 Unit 1","129",35.99972,-88.01376,1],["Camden \u00b7 Unit 1","130",35.99662,-88.01177,1],["Camden \u00b7 Unit 1","131",35.99581,-88.00894,1],["Camden \u00b7 Unit 1","132",36.00975,-88.00553,1],["Camden \u00b7 Unit 1","133",36.00706,-88.00596,2],["Camden \u00b7 Unit 1","134",36.00322,-88.01238,1],["Camden \u00b7 Unit 1","135",36.00494,-88.00541,1],["Camden \u00b7 Unit 1","136",36.01681,-88.02656,1],["Camden \u00b7 Unit 1","137",36.01727,-88.02141,1],["Camden \u00b7 Unit 1","138",36.02197,-88.01031,1],["Camden \u00b7 Unit 1","139",36.02808,-88.02682,1],["Camden \u00b7 Unit 1","140",36.01911,-88.0213,1],["Camden \u00b7 Unit 1","141",35.99869,-88.00619,1],["Camden \u00b7 Unit 2","71",36.0101,-88.03293,1],["Camden \u00b7 Unit 2","72",35.99498,-88.03505,1],["Camden \u00b7 Unit 2","73",35.98894,-88.02585,1],["Camden \u00b7 Unit 2","74",35.99178,-88.03401,2],["Camden \u00b7 Unit 2","75",36.00782,-88.02023,1],["Camden \u00b7 Unit 2","76",35.99961,-88.02608,1],["Camden \u00b7 Unit 2","77",36.01032,-88.02003,1],["Camden \u00b7 Unit 2","WC",35.98971,-88.03471,5],["Barkley","1",36.50941,-87.84684,1],["Barkley","2",36.50977,-87.85106,1],["Barkley","4",36.51258,-87.85588,1],["Barkley","7",36.51537,-87.86529,1],["Barkley","8",36.51339,-87.86466,2],["Barkley","9",36.51156,-87.86187,2],["Barkley","10",36.50945,-87.85983,1],["Barkley","11",36.50827,-87.85755,1],["Barkley","12",36.50771,-87.85408,1],["Barkley","13",36.50614,-87.85335,1],["Barkley","14",36.50437,-87.85142,1],["Barkley","15",36.50313,-87.84881,1],["Barkley","16",36.50128,-87.84808,1],["Barkley","17",36.49982,-87.84548,1],["Barkley","18",36.50172,-87.85199,1],["Barkley","19",36.50394,-87.85446,1],["Barkley","20",36.49613,-87.84452,2],["Barkley","21",36.49699,-87.84742,1],["Barkley","22",36.49798,-87.85007,1],["Barkley","23",36.4986,-87.85384,1],["Barkley","24",36.50151,-87.85624,1],["Barkley","25",36.49527,-87.84942,1],["Barkley","26",36.49908,-87.85676,1],["Barkley","27",36.50305,-87.85826,1],["Cheatham Lake","CL01",36.3128,-87.20462,1],["Cheatham Lake","CL02",36.31319,-87.20795,1],["Cheatham Lake","CL03",36.31239,-87.20226,1],["Cheatham Lake","CL04",36.313,-87.19676,1],["Cheatham Lake","CL05",36.31064,-87.20181,1],["Cheatham Lake","CL06",36.30883,-87.19409,1],["Cheatham Lake","CL07",36.31339,-87.19956,1],["Cheatham Lake","CL08",36.31114,-87.19256,1],["Cheatham Lake","CL09",36.31469,-87.2032,1],["Cheatham Lake","CL10",36.30936,-87.19928,1],["Cheatham Lake","CL11",36.31177,-87.19805,1],["Cheatham Lake","CL14",36.31153,-87.14553,2],["Cheatham Lake","CL15",36.31072,-87.1442,2],["Cheatham Lake","CL16",36.30858,-87.14392,2],["Cheatham Lake","CL17",36.30749,-87.14631,2],["Cheatham Lake","CL18",36.30505,-87.14334,1],["Cheatham Lake","CL19",36.30386,-87.14084,1],["Cheatham Lake","CL20",36.30597,-87.13992,1],["Cheatham Lake","CL21",36.30708,-87.14025,1],["Cheatham Lake","CL22",36.30901,-87.14014,1],["Cheatham Lake","CL24",36.30756,-87.15084,1],["Cheatham Lake","CL25",36.30542,-87.14637,1],["Cheatham Lake","CL31",36.31289,-87.17068,1],["Cheatham Lake","CL35",36.29519,-87.13176,1],["Cheatham Lake","CL36",36.29411,-87.12597,1],["Cheatham Lake","CL37",36.29458,-87.12923,1],["Cheatham Lake","CL38",36.29169,-87.125,1],["Cheatham Lake","CL39",36.29247,-87.12131,1],["Cheatham Lake","CL40",36.29128,-87.11764,1],["Cheatham Lake","CL41",36.28961,-87.12045,1],["Cheatham Lake","CL42",36.29047,-87.11481,1],["Cheatham Lake","CL43",36.28783,-87.11789,1],["Cheatham Lake","CL45",36.29321,-87.13056,1],["Cheatham Lake","CL46",36.288,-87.11503,1],["Cheatham Lake","CL47",36.28666,-87.11175,1],["Cheatham Lake","BC W",36.28045,-87.09484,1],["Cheatham Lake","HI W",36.30178,-87.15049,1],["Cheatham Lake","MC W",36.29018,-87.09914,1],["Woods Reservoir (AEDC)","1",35.33239,-86.04876,1],["Woods Reservoir (AEDC)","2",35.31188,-86.06729,1],["Woods Reservoir (AEDC)","3",35.30877,-86.0709,1],["Woods Reservoir (AEDC)","4",35.30977,-86.06759,1],["Woods Reservoir (AEDC)","5",35.31267,-86.06189,1],["Woods Reservoir (AEDC)","7",35.30543,-86.05632,1],["Woods Reservoir (AEDC)","11",35.31824,-86.0296,1],["Woods Reservoir (AEDC)","13",35.31658,-86.02711,1],["Woods Reservoir (AEDC)","14",35.31589,-86.02337,1],["Woods Reservoir (AEDC)","15",35.31771,-86.02501,1],["Woods Reservoir (AEDC)","16",35.31683,-86.02058,1],["Woods Reservoir (AEDC)","17",35.31777,-86.01728,1],["Woods Reservoir (AEDC)","18",35.31835,-86.01161,1],["Woods Reservoir (AEDC)","19",35.31746,-86.00758,1],["Woods Reservoir (AEDC)","20",35.32347,-86.00166,1],["Woods Reservoir (AEDC)","21",35.32677,-85.99864,1],["Woods Reservoir (AEDC)","23",35.31872,-85.99769,1],["Woods Reservoir (AEDC)","24",35.3142,-86.00282,1],["Woods Reservoir (AEDC)","25",35.30991,-85.99916,1],["Woods Reservoir (AEDC)","26",35.31218,-86.00027,2],["Woods Reservoir (AEDC)","27",35.30967,-85.99594,1],["Woods Reservoir (AEDC)","28",35.312,-85.99827,2],["Woods Reservoir (AEDC)","29",35.30818,-85.99398,1],["Woods Reservoir (AEDC)","30",35.31079,-85.99512,2],["Woods Reservoir (AEDC)","31",35.31006,-85.9932,2],["Woods Reservoir (AEDC)","32",35.31284,-85.99347,1],["Woods Reservoir (AEDC)","33",35.30871,-85.98834,1],["Woods Reservoir (AEDC)","34",35.31191,-85.99056,1],["Woods Reservoir (AEDC)","35",35.31345,-85.98796,1],["Woods Reservoir (AEDC)","36",35.31458,-85.98486,1],["Woods Reservoir (AEDC)","37",35.31449,-85.98976,1],["Woods Reservoir (AEDC)","40",35.31713,-86.00263,1],["Woods Reservoir (AEDC)","41",35.31484,-86.01583,1],["Woods Reservoir (AEDC)","42",35.31283,-86.03297,1],["Woods Reservoir (AEDC)","43",35.31182,-86.03518,1],["Woods Reservoir (AEDC)","44",35.30599,-86.03754,1],["Woods Reservoir (AEDC)","45",35.30392,-86.03948,1],["Woods Reservoir (AEDC)","46",35.30162,-86.03808,1],["Woods Reservoir (AEDC)","47",35.30123,-86.04291,1],["Big Sandy","1",36.2288,-88.10261,1],["Big Sandy","2",36.22721,-88.10394,1],["Big Sandy","3",36.22494,-88.10313,1],["Big Sandy","4",36.23821,-88.10443,1],["Big Sandy","5",36.24009,-88.10887,1],["Big Sandy","6",36.22785,-88.10581,1],["Big Sandy","7",36.23673,-88.10227,1],["Big Sandy","8",36.23903,-88.10219,1],["Big Sandy","9",36.24144,-88.10491,1],["Big Sandy","10",36.24225,-88.10869,1],["Big Sandy","11",36.24335,-88.11448,1],["Big Sandy","12",36.24454,-88.11261,1],["Big Sandy","13",36.24242,-88.1117,1],["Big Sandy \u00b7 Gin Creek","50",36.20704,-88.13894,2],["Big Sandy \u00b7 Gin Creek","51",36.20938,-88.13989,2],["Big Sandy \u00b7 Gin Creek","52",36.21009,-88.13503,1],["Big Sandy \u00b7 Gin Creek","53",36.20756,-88.13452,1],["Big Sandy \u00b7 Gin Creek","54",36.20478,-88.13402,1],["Big Sandy \u00b7 Gin Creek","55",36.20225,-88.13709,1],["Bogota","B1",36.14179,-89.44106,1],["Bogota","B2",36.14706,-89.44085,1],["Bogota","B4",36.14473,-89.45839,1],["Bogota","B7",36.13451,-89.45788,1],["Bogota","B12",36.12449,-89.46516,1],["Bogota","B14",36.11932,-89.47011,1],["Bogota","B21",36.13516,-89.48043,1],["Chickamauga \u00b7 Candies Ck","1",35.3049,-84.84362,1],["Chickamauga \u00b7 Candies Ck","2",35.30388,-84.84464,1],["Chickamauga \u00b7 Candies Ck","3",35.30239,-84.84561,1],["Chickamauga \u00b7 Candies Ck","4",35.30099,-84.8445,1],["Chickamauga \u00b7 Candies Ck","5",35.30201,-84.84358,1],["Chickamauga \u00b7 Candies Ck","6",35.28726,-84.85031,1],["Chickamauga \u00b7 Candies Ck","7",35.28629,-84.84942,1],["Chickamauga \u00b7 Candies Ck","8",35.28692,-84.84691,1],["Chickamauga \u00b7 Johnson Bot.","1",35.35265,-84.87231,1],["Chickamauga \u00b7 Johnson Bot.","2",35.35077,-84.8704,1],["Chickamauga \u00b7 Johnson Bot.","4",35.35281,-84.86931,1],["Chickamauga \u00b7 Johnson Bot.","5",35.35331,-84.87068,1],["Chickamauga \u00b7 Rogers Ck Low","1",35.36631,-84.81099,1],["Chickamauga \u00b7 Rogers Ck Low","4",35.3681,-84.81392,1],["Chickamauga \u00b7 Rogers Ck Up","5",35.37425,-84.81003,1],["Chickamauga \u00b7 Rogers Ck Up","7",35.37381,-84.81182,1],["Chickamauga \u00b7 Rogers Ck Up","8",35.37548,-84.81187,1],["Chickamauga \u00b7 Yellow Ck","1",35.60148,-84.81051,1],["Chickamauga \u00b7 Yellow Ck","2",35.60287,-84.81129,1],["Chickamauga \u00b7 Yellow Ck","3",35.60263,-84.81349,1],["Chickamauga \u00b7 Yellow Ck","4",35.6006,-84.81803,1],["Chickamauga \u00b7 Yellow Ck","5",35.60441,-84.81453,1],["Gooch \u00b7 Unit A","2",36.2343,-89.18813,1],["Gooch \u00b7 Unit A","3",36.2356,-89.18417,1],["Gooch \u00b7 Unit A","4",36.23791,-89.18499,1],["Gooch \u00b7 Unit A","5",36.239,-89.18884,1],["Gooch \u00b7 Unit A","6",36.2369,-89.18768,1],["Gooch \u00b7 Unit A","7",36.23958,-89.1856,1],["Gooch \u00b7 Unit A","8",36.2409,-89.18896,1],["Gooch \u00b7 Unit A","9",36.24312,-89.18979,1],["Gooch \u00b7 Unit A","10",36.2392,-89.18267,1],["Gooch \u00b7 Unit A","11",36.24396,-89.18684,1],["Gooch \u00b7 Unit A","12",36.24391,-89.18271,1],["Gooch \u00b7 Unit A","13",36.24546,-89.18544,1],["Gooch \u00b7 Unit A","14",36.24013,-89.17953,1],["Gooch \u00b7 Unit A","15",36.23027,-89.18179,1],["Gooch \u00b7 Unit A","16",36.22954,-89.17887,1],["Gooch \u00b7 Unit A","17",36.23007,-89.17562,1],["Gooch \u00b7 Unit A","18",36.23205,-89.18277,1],["Gooch \u00b7 Unit A","19",36.23621,-89.17927,1],["Gooch \u00b7 Unit A","20",36.23559,-89.17714,1],["Gooch \u00b7 Unit A","21",36.23417,-89.17573,1],["Gooch \u00b7 Unit A","22",36.23415,-89.18046,1],["Gooch \u00b7 Unit A","23",36.23243,-89.18001,1],["Gooch \u00b7 Unit A","24",36.23176,-89.17858,1],["Gooch \u00b7 Unit A","25",36.23016,-89.1723,1],["Gooch \u00b7 Unit A","26",36.2291,-89.1697,1],["Gooch \u00b7 Unit A","27",36.23618,-89.16979,1],["Gooch \u00b7 Unit A","28",36.23701,-89.16729,2],["Gooch \u00b7 Unit A","29",36.23936,-89.17116,1],["Gooch \u00b7 Unit A","30",36.24028,-89.16805,2],["Gooch \u00b7 Unit A","31",36.23881,-89.16652,2],["Gooch \u00b7 Unit A","32",36.24149,-89.16536,1],["Gooch \u00b7 Unit A","33",36.24106,-89.16232,1],["Gooch \u00b7 Unit A","34",36.2378,-89.16099,2],["Gooch \u00b7 Unit A","35",36.23646,-89.16396,2],["Gooch \u00b7 Unit A","36",36.24091,-89.15856,1],["Gooch \u00b7 Unit E","E1",36.29566,-89.04718,1],["Gooch \u00b7 Unit E","E2",36.28947,-89.04994,1],["Gooch \u00b7 Unit E","E3",36.29192,-89.04669,1],["Gooch \u00b7 Unit E","E4",36.28801,-89.04604,1],["Gooch \u00b7 Unit E","E5",36.28728,-89.05028,1],["Gooch \u00b7 Unit E","E6",36.2855,-89.04337,1],["Gooch \u00b7 Unit E","E7",36.28509,-89.04691,1],["Gooch \u00b7 Unit E","E8",36.28334,-89.04256,1],["Gooch \u00b7 Unit E","E9",36.28153,-89.04884,1],["Gooch \u00b7 Unit E","E10",36.28316,-89.05386,1],["Haynes Bottom","101",36.44744,-87.47779,1],["Haynes Bottom","103",36.4455,-87.47962,1],["Haynes Bottom","105",36.4438,-87.47826,1],["Haynes Bottom","107",36.44677,-87.48123,1],["Haynes Bottom","109",36.44391,-87.48051,1],["Haynes Bottom","111",36.44247,-87.48257,1],["Haynes Bottom","112",36.44816,-87.48351,1],["Haynes Bottom","113",36.44611,-87.48323,1],["Haynes Bottom","114",36.44805,-87.48601,1],["Haynes Bottom","115",36.4448,-87.48593,1],["Haynes Bottom","117",36.44261,-87.48451,1],["Haynes Bottom","119",36.4453,-87.48798,1],["Haynes Bottom","120",36.44772,-87.4886,1],["Haynes Bottom","121",36.44408,-87.48921,2],["Haynes Bottom","123",36.44502,-87.49148,2],["Haynes Bottom","125",36.4503,-87.49185,1],["Haynes Bottom","127",36.45129,-87.4945,1],["Haynes Bottom","129",36.45308,-87.49804,1],["Haynes Bottom","131",36.45347,-87.49726,1],["Haynes Bottom","133",36.4515,-87.49696,1],["Haynes Bottom","135",36.45013,-87.49854,1],["Haynes Bottom","137",36.44852,-87.49598,1],["Haynes Bottom","139",36.44711,-87.49885,1],["Haynes Bottom","143",36.44619,-87.49535,1],["John Tully \u00b7 Fig Field","1",35.7037,-89.81449,1],["John Tully \u00b7 Fig Field","2",35.70547,-89.81116,1],["John Tully \u00b7 Fig Field","3",35.70735,-89.80804,1],["John Tully \u00b7 Fig Field","4",35.70772,-89.80335,1],["John Tully \u00b7 Fig Field","5",35.70499,-89.80186,1],["John Tully \u00b7 Fig Field","6",35.70333,-89.8086,1],["John Tully \u00b7 Fig Field","7",35.7125,-89.79301,1],["John Tully \u00b7 Fig Field","8",35.71651,-89.78589,1],["John Tully \u00b7 Fig Field","9",35.71871,-89.79207,1],["John Tully \u00b7 Fig Field","10",35.72241,-89.79122,1],["John Tully \u00b7 Fullen North","A",35.72826,-89.75981,1],["Shelby Forest","1",35.29945,-90.08099,1],["Shelby Forest","2",35.29725,-90.0804,1],["Shelby Forest","3",35.29489,-90.08109,1],["Shelby Forest","6",35.30664,-90.07513,1],["Shelby Forest","7",35.31366,-90.06773,1],["Shelby Forest","8",35.31562,-90.0663,1],["Shelby Forest","9",35.31713,-90.06516,1],["Shelby Forest","10",35.28341,-90.07603,1],["Shelby Forest","11",35.28661,-90.0768,1],["Shelby Forest","12",35.28874,-90.07765,1],["Shelby Forest","13",35.28963,-90.0791,1],["Thorny Cypress","T1",36.10524,-89.56962,1],["Thorny Cypress","T2",36.10528,-89.56463,1],["Thorny Cypress","T3",36.1006,-89.56134,1],["Thorny Cypress","T4",36.09649,-89.55245,1],["Thorny Cypress","T5",36.05419,-89.56669,1],["Thorny Cypress","T6",36.05785,-89.56583,1],["Thorny Cypress","T7",36.06046,-89.5653,1],["Thorny Cypress","T8",36.06236,-89.56808,1],["Thorny Cypress","T9",36.0569,-89.55567,1],["Thorny Cypress","T10",36.05952,-89.54811,1],["Thorny Cypress","T11",36.06862,-89.58462,1],["Thorny Cypress","T12",36.10535,-89.54465,1],["Tigrett","A1",36.00437,-89.21272,2],["Tigrett","B1",36.00494,-89.21851,1],["Tigrett","C1",36.00331,-89.22299,1],["Tigrett","D1",35.99785,-89.22778,1],["Tigrett","F1",35.99451,-89.24068,1],["Tigrett","G1",35.99451,-89.24627,1],["Tigrett","H1",35.99148,-89.25491,1],["Tigrett","I1",35.99667,-89.25191,1],["Tigrett","J1",35.98269,-89.28836,1],["Tigrett","K1",35.982,-89.27174,1],["Tigrett","A2",36.00231,-89.21251,2],["Tigrett","D2",36.0005,-89.22292,1],["Tigrett","F2",35.99224,-89.2416,1],["Tigrett","H2",35.98892,-89.25268,1],["Tigrett","A3",36.0081,-89.20418,1],["Tigrett","H3",35.99131,-89.25224,1],["Tigrett","J3",35.98333,-89.28609,1],["Tigrett","A4",36.00136,-89.20746,2],["White Oak","LP1",35.3464,-88.27753,1],["White Oak","LP2",35.34813,-88.27461,1],["White Oak","LP3",35.34564,-88.27358,1],["White Oak","LP5",35.34444,-88.27908,1],["White Oak","LP6",35.34611,-88.28063,1],["White Oak","LP7",35.34814,-88.28245,1],["White Oak","LP9",35.3498,-88.27914,1]].map(([wma, n, lat, lon, t], idx) => ({
+      id: `b_${idx}_${n}`,
+      wma, n, lat, lon, t,
+      label: `${wma} · Blind #${n}`,
+      badge: t === 2 ? 'Tier 2 TWRA' : t === 3 ? 'Temp Stake' : t === 4 ? 'Reelfoot Perm' : t === 5 ? 'Handicap' : 'Tier 1 Draw'
     }));
 
 
@@ -2289,6 +2415,77 @@
             flights: [
               'M 530 356 C 488 378, 434 358, 398 294',
               'M 498 188 C 468 214, 438 232, 404 242'
+            ]
+          },
+          {
+            id: 'briver',
+            short: '🌊 River Eddy',
+            kicker: 'Boat / Walk-In · Flowing River Wing-Dike / Sandbar',
+            title: 'River Current Eddy & Sandbar Pocket',
+            windLabel: 'Eddy / Current',
+            windBlowDeg: 25,
+            shootDirDeg: 14,
+            blind: { x: 344, y: 264, rotDeg: 16, label: 'BOAT / BANK' },
+            count: '2–3 doz Mallards / Divers (Heavy Weights)',
+            hole: '18–30 yds out front (slack eddy)',
+            hide: 'Sandbar willows / rip-rap wing dike',
+            motion: '2 Avian-X Kickers + Puller (8–16 oz weights)',
+            killHole: { x: 386, y: 274, rx: 21, ry: 14, rot: 14, label: 'Slack Pocket (18–30y)' },
+            summary: 'Built for the Mississippi, Tennessee, Obion, Forked Deer, Hatchie, Cumberland, and Duck rivers. Tuck inside a sandbar pocket or behind a wing-dike slack-water eddy so decoys ride naturally out of the main channel current.',
+            bullets: [
+              'Hide boat or layout blind tight in sandbar willows or rock rip-rap just downstream of a current seam or wing dike.',
+              'Put heavy 8–16 oz strap/mushroom anchors on outer seam birds—keep all sleepers & Avian-X Kickers inside the calm eddy swirl.',
+              'Stretch a slim 14–18 bird river tail downstream along the slack seam so trading river flocks spot you from a mile away.',
+              'Use bow & stern anchors or tie off to bank timber so passing barges or current swings never spin the boat.'
+            ],
+            sun: 'River birds follow the channel bend—place bright drakes on the outer seam and keep shiny paddles/motors tucked under fastgrass.',
+            decoys: [
+              ...cluster(368, 232, 7, 12, 8, 'sleeper', 580),
+              ...trail([[404, 250], [426, 276], [444, 304], [456, 334]], 15, 9, 'duck', 600),
+              pt(374, 260, 'kicker', 10),
+              pt(394, 282, 'kicker', -10),
+              pt(386, 274, 'motion', -6),
+              pt(448, 316, 'spinner', 0)
+            ],
+            flights: [
+              'M 524 338 C 482 328, 434 304, 388 276',
+              'M 488 212 C 454 238, 422 256, 390 272'
+            ]
+          },
+          {
+            id: 'btimber',
+            short: '🌳 Timber Hole',
+            kicker: 'Walk-In / Boat · West TN Flooded Timber / Bottoms',
+            title: 'Flooded Timber Pocket (NO Mojos)',
+            windLabel: 'Timber Hole',
+            windBlowDeg: 45,
+            shootDirDeg: 18,
+            isCrop: true,
+            blind: { x: 344, y: 264, rotDeg: 18, label: 'TREE HIDE' },
+            count: '12–18 Mallards (Ultra-Realistic)',
+            hole: '15–26 yds in open timber hole',
+            hide: 'Tucked tight against big oak / cypress trunks',
+            motion: '2 Avian-X Kickers + Puller (NO Mojos!)',
+            killHole: { x: 382, y: 268, rx: 19, ry: 14, rot: 10, label: 'Timber Hole (15–26y)' },
+            summary: 'Classic West TN flooded timber & river-bottoms setup (Gooch, Tigrett, Bogota, White Oak, Obion, Hatchie, Shelby Forest). Less is more: 12–16 realistic mallards, NO spinning wings, and heavy surface water movement from your Avian-X Kickers + Puller.',
+            bullets: [
+              'Stand tucked flush against wide oak/cypress trunks on the upwind edge of the hole—never stand out in open sun.',
+              'Drop only 12–16 realistic mallards in 2–3 loose feeding pairs around the hole perimeter, leaving the center splash zone clean.',
+              'Run 2 Avian-X Bottoms-Up Kickers + your Puller (and kick ripples with waders!)—water flash through canopy sells circling greenheads.',
+              'Leave Mojos in the bag—timber mallards circling 20 ft over the treetops flare hard off spinning blades.'
+            ],
+            sun: 'Birds circle tightly overhead checking for motionless shadows and natural water ripples—call soft hail on swing corners, then soft feeding chatter.',
+            decoys: [
+              ...cluster(368, 236, 5, 10, 7, 'sleeper', 630),
+              ...cluster(406, 258, 5, 11, 8, 'duck', 645),
+              ...cluster(378, 298, 4, 10, 7, 'duck', 660),
+              pt(370, 258, 'kicker', 12),
+              pt(394, 278, 'kicker', -12),
+              pt(382, 268, 'motion', -6)
+            ],
+            flights: [
+              'M 480 220 C 448 250, 424 290, 396 286 C 388 282, 384 274, 382 268',
+              'M 444 336 C 420 314, 400 290, 384 270'
             ]
           }
         ]
@@ -2554,7 +2751,7 @@
       spot: loadSavedActiveSpot(),
       waterGuard: true,
       autoOrientPending: false,
-      twraUnitFilter: 'all',
+      twraAreaFilter: 'Old Hickory',
       activeBlindId: '',
       night: false,
       editMode: false,
@@ -3010,20 +3207,78 @@
       if (wRow) wRow.style.display = state.satMode ? 'flex' : 'none';
     }
 
+    function isOldHickorySpot(lat = state.spot.lat, lon = state.spot.lon) {
+      return lat >= 36.22 && lat <= 36.41 && lon >= -86.68 && lon <= -86.10;
+    }
+
+    function findNearestTnPlace(lat = state.spot.lat, lon = state.spot.lon, preferWma = false) {
+      let best = null, bestD = Infinity;
+      TN_PLACES.forEach(p => {
+        if (preferWma && p.kind !== 'wf' && p.kind !== 'wma' && p.kind !== 'ref') return;
+        const d = Math.hypot((p.lat - lat) * 69, (p.lon - lon) * 55.6);
+        if (d < bestD) { bestD = d; best = { ...p, distMi: d }; }
+      });
+      return best;
+    }
+
+    function updateActiveWmaCard() {
+      const box = document.getElementById('wma-active-card');
+      if (!box) return;
+      const nearWma = findNearestTnPlace(state.spot.lat, state.spot.lon, true);
+      const nearAny = findNearestTnPlace(state.spot.lat, state.spot.lon, false);
+      const ohl = isOldHickorySpot();
+      const hit = ohl
+        ? { name: 'Old Hickory WMA (Units I, II & III)', kind: 'wf', slug: 'old-hickory-wma', distMi: 0 }
+        : (nearWma && nearWma.distMi <= 8 ? nearWma : nearAny);
+      const kindLbl = hit && hit.kind === 'ref' ? '⚠ Waterfowl Refuge / Check Season Closure'
+        : hit && hit.kind === 'riv' ? '🌊 River / Public Waterway'
+        : hit && hit.kind === 'res' ? '💧 Reservoir / Open Lake'
+        : '🦆 TWRA Waterfowl / WMA Area';
+      const eregUrl = (hit && hit.slug)
+        ? `https://www.tn.gov/twra/hunting/wildlife-management-areas/${hit.slug}.html`
+        : 'https://www.tn.gov/twra/hunting/migratory-birds/waterfowl.html';
+      const distTxt = (!ohl && hit && hit.distMi > 0.3) ? ` (~${hit.distMi.toFixed(1)} mi)` : '';
+      box.innerHTML = '';
+      const k = document.createElement('div');
+      k.className = 'sec-kicker';
+      k.style.color = (hit && hit.kind === 'ref') ? '#fca5a5' : 'var(--ok)';
+      k.textContent = kindLbl;
+      const t = document.createElement('div');
+      t.style.cssText = 'font-size:14px;font-weight:800;margin-top:2px;';
+      t.textContent = `${hit ? hit.name : state.spot.name}${distTxt}`;
+      const sub = document.createElement('div');
+      sub.style.cssText = 'font-size:11.5px;color:var(--muted);margin-top:2px;';
+      sub.textContent = ohl
+        ? 'Unit I (Hwy 109–RM 267), Unit II (Dam–Hwy 109), Unit III (RM 267–Lock 6).'
+        : 'Always confirm current TWRA shooting hours, blind draw tier, & refuge closure dates for this water.';
+      const a = document.createElement('a');
+      a.className = 'wma-ereg-link';
+      a.href = eregUrl;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      a.textContent = (hit && hit.slug) ? `Official TWRA eRegs (${hit.name}) →` : 'Official TWRA Waterfowl eRegs →';
+      box.append(k, t, sub, a);
+    }
+
     function updateSpotBar() {
       const f = ((Math.round(state.spot.facingDeg) % 360) + 360) % 360;
       const card = degToCompass(f);
       const mdLabel = (state.spot.maxDistYd && state.spot.maxDistYd !== 'auto' && Number(state.spot.maxDistYd) > 0)
         ? ` · ≤${state.spot.maxDistYd}y` : '';
-      document.getElementById('spot-bar-name').textContent = `📍 ${state.spot.name || 'Custom OHL Spot'}`;
+      const ohl = isOldHickorySpot();
+      const m = getMode();
+      document.getElementById('top-title').textContent = ohl ? m.name : (m.kind === 'boat' ? 'TN Boat / River Blind' : 'TN TWRA / WMA Blind');
+      document.getElementById('top-sub').textContent = ohl ? m.sub : `${state.spot.name || 'Tennessee'} · TN Waterfowl`;
+      document.getElementById('spot-bar-name').textContent = `📍 ${state.spot.name || 'Custom TN Spot'}`;
       document.getElementById('spot-bar-coords').textContent = `${state.spot.lat.toFixed(4)}, ${state.spot.lon.toFixed(4)} · Facing ${card} (${f}°)${mdLabel}`;
       document.getElementById('btn-sat-toggle').classList.toggle('active', state.satMode);
       document.getElementById('btn-sat-toggle').textContent = state.satMode ? 'Sat' : 'Map';
       document.getElementById('rotate-bar').style.display = state.satMode ? 'flex' : 'none';
       document.getElementById('rot-readout').textContent = `Spread Facing: ${card} (${f}°)`;
-      document.getElementById('wx-kicker').textContent = `${state.spot.name || 'Old Hickory Lake'} Live Weather`;
+      document.getElementById('wx-kicker').textContent = `${state.spot.name || 'Tennessee'} Live Weather`;
       document.getElementById('wind-facing-hint').innerHTML = `Your spot faces <strong>${card} (${f}°)</strong>. Tap a wind direction or point phone into the wind and tap <strong>Use Compass</strong>.`;
       updateWaterControlsUI();
+      updateActiveWmaCard();
       try { localStorage.setItem('oldhickory_active_spot', JSON.stringify(state.spot)); } catch {}
     }
 
@@ -3047,7 +3302,7 @@
         state.spot = {
           lat, lon,
           facingDeg: !Number.isNaN(f) ? f : 90,
-          name: nm || 'Shared OHL Spot',
+          name: nm || 'Shared TN Spot',
           maxDistYd: md === 'auto' ? 'auto' : (md !== null && !Number.isNaN(Number(md)) ? Number(md) : 'auto')
         };
         state.satMode = true;
@@ -3127,8 +3382,6 @@
       document.getElementById('btn-mode-twra').classList.toggle('active', mid === 'twra');
       document.getElementById('twra-finder').classList.toggle('show', mid === 'twra');
       const m = getMode();
-      document.getElementById('top-title').textContent = m.name;
-      document.getElementById('top-sub').textContent = m.sub;
       document.getElementById('wind-mode-label').textContent = `Wind Matcher · ${m.name}`;
       document.getElementById('btn-quick-1').textContent = m.quickBtns[0];
       document.getElementById('btn-quick-2').textContent = m.quickBtns[1];
@@ -3223,7 +3476,7 @@
       const G = {};
       ids.forEach(id => { G[id] = document.getElementById(id); G[id].innerHTML = ''; });
 
-      const waterReady = Boolean(state.satMode && mask && mask.ready && !mask.isImpoundment);
+      const waterReady = Boolean(state.satMode && mask && mask.ready && !mask.isImpoundment && !sc.isCrop);
       const fetchInfo = waterReady ? measureFacingFetch(mask, state.spot.facingDeg) : { fetchYd: 120, entryYd: 10, centerFetchYd: 120 };
       const distRatio = effMaxYd < presetMaxYd ? Math.max(0.54, Math.min(1, effMaxYd / Math.max(35, presetMaxYd))) : 1;
 
@@ -3297,7 +3550,7 @@
         'paint-order': 'stroke', stroke: '#052e16', 'stroke-width': 3.5 * sr
       }, khLbl));
 
-      // Nearby Official TWRA Blind Markers (helpful for blind orientation & 200-yd spacing!)
+      // Nearby Official Statewide TWRA / Reelfoot Blind Markers (helpful for 200-yd spacing!)
       if (state.satMode) {
         const zRef = state.viewMode === 'full' ? 17 : 18;
         const tCenter = latLonToTile(state.spot.lat, state.spot.lon, zRef);
@@ -3315,7 +3568,7 @@
           G['layer-top-labels'].appendChild(el('text', {
             x: bx, y: by - 7.5 * sr, 'text-anchor': 'middle', fill: '#fed7aa',
             'font-size': 10 * sr, 'font-weight': '800', 'paint-order': 'stroke', stroke: '#431407', 'stroke-width': 2.8 * sr
-          }, `U${b.u} #${b.n}`));
+          }, `#${b.n}`));
         });
       }
 
@@ -3597,7 +3850,7 @@
       renderChips();
       const blowCompass = ((sc.windBlowDeg + getRotDelta() + 90) % 360 + 360) % 360;
       const fromCompass = (blowCompass + 180) % 360;
-      const windTxt = (sc.id === 'bcove' || sc.id === 'twra_unit1')
+      const windTxt = (sc.id === 'bcove' || sc.id === 'btimber' || sc.id === 'twra_unit1')
         ? sc.windLabel
         : `${degToCompass(fromCompass)} → ${degToCompass(blowCompass)}`;
       document.getElementById('wind-tag').textContent = `WIND: ${windTxt}`;
@@ -3619,7 +3872,7 @@
       drawMap();
     }
 
-    // ==================== INTERACTIVE SATELLITE SPOT PICKER MODAL ====================
+    // ==================== INTERACTIVE SATELLITE SPOT PICKER MODAL (ALL TENNESSEE) ====================
     const picker = {
       open: false,
       lat: state.spot.lat,
@@ -3628,6 +3881,7 @@
       facingDeg: state.spot.facingDeg,
       showLabels: true,
       showBlinds: true,
+      showWma: true,
       dragging: false,
       pointers: new Map(),
       pinchStartDist: 0,
@@ -3635,6 +3889,129 @@
       lastX: 0,
       lastY: 0
     };
+
+    // Live TWRA WMA & Refuge/Safety Zone Boundary Overlay Cache
+    const wmaOverlay = {
+      wmaFeats: [],
+      refugeFeats: [],
+      lastKey: '',
+      timer: null,
+      cache: new Map()
+    };
+
+    function ptInRing(lon, lat, ring) {
+      let inside = false;
+      for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+        const xi = ring[i][0], yi = ring[i][1];
+        const xj = ring[j][0], yj = ring[j][1];
+        const intersect = ((yi > lat) !== (yj > lat)) && (lon < (xj - xi) * (lat - yi) / ((yj - yi) || 1e-12) + xi);
+        if (intersect) inside = !inside;
+      }
+      return inside;
+    }
+
+    function ptInFeature(lon, lat, feat) {
+      const rings = (feat.geometry && feat.geometry.rings) || [];
+      for (let i = 0; i < rings.length; i++) {
+        if (ptInRing(lon, lat, rings[i])) return true;
+      }
+      return false;
+    }
+
+    function drawPickerWmaOverlay(w, h, zInt, tx, ty) {
+      const svg = document.getElementById('picker-wma-svg');
+      const pill = document.getElementById('picker-wma-pill');
+      if (!svg) return;
+      svg.innerHTML = '';
+      if (!picker.showWma || zInt < 11) {
+        if (pill) pill.classList.remove('show');
+        return;
+      }
+      const cx = w / 2, cy = h / 2;
+      const drawSet = (feats, stroke, fill, dash) => {
+        feats.forEach(ft => {
+          const rings = (ft.geometry && ft.geometry.rings) || [];
+          let d = '';
+          rings.forEach(ring => {
+            if (!ring || ring.length < 3) return;
+            const step = ring.length > 450 ? Math.ceil(ring.length / 450) : 1;
+            for (let i = 0; i < ring.length; i += step) {
+              const pt = latLonToTile(ring[i][1], ring[i][0], zInt);
+              const px = cx + (pt.tx - tx) * 256;
+              const py = cy + (pt.ty - ty) * 256;
+              d += (i === 0 ? 'M' : 'L') + px.toFixed(1) + ' ' + py.toFixed(1) + ' ';
+            }
+            d += 'Z ';
+          });
+          if (d) {
+            svg.appendChild(el('path', {
+              d, fill, 'fill-opacity': '0.13',
+              stroke, 'stroke-width': '1.6', 'stroke-opacity': '0.88',
+              'stroke-dasharray': dash
+            }));
+          }
+        });
+      };
+
+      drawSet(wmaOverlay.wmaFeats, '#4ade80', '#22c55e', '6 4');
+      drawSet(wmaOverlay.refugeFeats, '#f87171', '#ef4444', '4 3');
+
+      if (pill) {
+        const refHit = wmaOverlay.refugeFeats.find(f => ptInFeature(picker.lon, picker.lat, f));
+        const wmaHit = wmaOverlay.wmaFeats.find(f => ptInFeature(picker.lon, picker.lat, f));
+        if (refHit) {
+          const nm = (refHit.attributes && (refHit.attributes.NAME || refHit.attributes.Label)) || 'Refuge / Safety Zone';
+          pill.textContent = `⚠ ${nm} (Check Refuge / No-Hunt Rules)`;
+          pill.className = 'picker-wma-pill show refuge';
+        } else if (wmaHit) {
+          const nm = (wmaHit.attributes && wmaHit.attributes.NAME) || 'TWRA WMA';
+          pill.textContent = `🌲 Inside TWRA: ${nm}`;
+          pill.className = 'picker-wma-pill show';
+        } else {
+          pill.classList.remove('show');
+        }
+      }
+    }
+
+    function scheduleWmaOverlayFetch(w, h, zInt) {
+      if (!picker.open || !picker.showWma || zInt < 11) return;
+      const { tx, ty } = latLonToTile(picker.lat, picker.lon, zInt);
+      const nw = tileToLatLon(tx - (w / 2) / 256, ty - (h / 2) / 256, zInt);
+      const se = tileToLatLon(tx + (w / 2) / 256, ty + (h / 2) / 256, zInt);
+      const key = `${zInt >= 14 ? 'hi' : 'lo'}:${Math.round(picker.lat * 20)}_${Math.round(picker.lon * 20)}`;
+      if (wmaOverlay.cache.has(key)) {
+        const cached = wmaOverlay.cache.get(key);
+        wmaOverlay.wmaFeats = cached.wma;
+        wmaOverlay.refugeFeats = cached.ref;
+        drawPickerWmaOverlay(w, h, zInt, tx, ty);
+        return;
+      }
+      clearTimeout(wmaOverlay.timer);
+      wmaOverlay.timer = setTimeout(async () => {
+        const pad = 0.04;
+        const bbox = `${(nw.lon - pad).toFixed(4)},${(se.lat - pad).toFixed(4)},${(se.lon + pad).toFixed(4)},${(nw.lat + pad).toFixed(4)}`;
+        const base = 'https://services3.arcgis.com/PWXNAH2YKmZY7lBq/arcgis/rest/services';
+        const q = (fields) => `where=1%3D1&geometry=${encodeURIComponent(bbox)}&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=${fields}&returnGeometry=true&outSR=4326&maxAllowableOffset=${zInt >= 15 ? 0.00005 : 0.00025}&f=json`;
+        try {
+          const [rWma, rSafe, rQuota] = await Promise.all([
+            fetch(`${base}/TWRALands_dissolved_view/FeatureServer/0/query?${q('NAME')}`).then(r => r.json()).catch(() => ({ features: [] })),
+            fetch(`${base}/SafetyZoneAreas/FeatureServer/0/query?${q('NAME,Category')}`).then(r => r.json()).catch(() => ({ features: [] })),
+            fetch(`${base}/QuotaHuntsOnly/FeatureServer/0/query?${q('NAME,Other')}`).then(r => r.json()).catch(() => ({ features: [] }))
+          ]);
+          const wma = rWma.features || [];
+          const ref = [...(rSafe.features || []), ...(rQuota.features || [])];
+          wmaOverlay.cache.set(key, { wma, ref });
+          wmaOverlay.wmaFeats = wma;
+          wmaOverlay.refugeFeats = ref;
+          if (picker.open) {
+            const curVp = document.getElementById('picker-viewport');
+            const cz = Math.max(7, Math.min(18, Math.round(picker.z)));
+            const cTile = latLonToTile(picker.lat, picker.lon, cz);
+            drawPickerWmaOverlay(curVp.clientWidth || 390, curVp.clientHeight || 400, cz, cTile.tx, cTile.ty);
+          }
+        } catch {}
+      }, 280);
+    }
 
     function loadSavedSpots() {
       try { return JSON.parse(localStorage.getItem('oldhickory_spots') || '[]'); } catch { return []; }
@@ -3709,7 +4086,7 @@
       const vp = document.getElementById('picker-viewport');
       const w = vp.clientWidth || 390;
       const h = vp.clientHeight || 400;
-      const zInt = Math.max(11, Math.min(18, Math.round(picker.z)));
+      const zInt = Math.max(7, Math.min(18, Math.round(picker.z)));
       const { tx, ty } = latLonToTile(picker.lat, picker.lon, zInt);
       const cx = w / 2, cy = h / 2;
 
@@ -3757,38 +4134,126 @@
 
       satWrap.querySelectorAll('img').forEach(im => { if (!keepSat.has(im.dataset.k)) im.remove(); });
       lblWrap.querySelectorAll('img').forEach(im => { if (!keepLbl.has(im.dataset.k)) im.remove(); });
-      // Render clickable official TWRA Blind pins on satellite picker map (Z13+)
+
+      // Render WMA & Refuge Boundaries overlay + live polygon check
+      drawPickerWmaOverlay(w, h, zInt, tx, ty);
+      scheduleWmaOverlayFetch(w, h, zInt);
+
+      // Render clickable official Statewide TWRA & Reelfoot Blind pins on satellite picker map (Z12+)
       const bWrap = document.getElementById('picker-blinds');
       bWrap.innerHTML = '';
-      if (picker.showBlinds && zInt >= 13) {
+      if (picker.showBlinds && zInt >= 12) {
         const frag = document.createDocumentFragment();
-        TWRA_BLINDS.forEach(b => {
+        let shown = 0;
+        for (let i = 0; i < TWRA_BLINDS.length; i++) {
+          const b = TWRA_BLINDS[i];
           const tb = latLonToTile(b.lat, b.lon, zInt);
           const left = cx + (tb.tx - tx) * 256;
           const top = cy + (tb.ty - ty) * 256;
-          if (left < -20 || left > w + 20 || top < -20 || top > h + 20) return;
+          if (left < -20 || left > w + 20 || top < -20 || top > h + 20) continue;
           const btn = document.createElement('button');
           btn.type = 'button';
-          btn.className = 'blind-pin' + (b.t === 2 ? ' t2' : b.t === 3 ? ' t3' : b.t === 5 ? ' t5' : '');
+          btn.className = 'blind-pin' + (b.t === 2 ? ' t2' : b.t === 3 ? ' t3' : b.t === 4 ? ' t4' : b.t === 5 ? ' t5' : '');
           btn.style.left = `${Math.round(left)}px`;
           btn.style.top = `${Math.round(top)}px`;
-          btn.textContent = zInt >= 15 ? `U${b.u} #${b.n}` : `#${b.n}`;
+          btn.textContent = zInt >= 14 ? `#${b.n}` : `${b.n}`;
           btn.title = `${b.label} (${b.badge})`;
           btn.addEventListener('click', (ev) => {
             ev.stopPropagation();
             picker.lat = b.lat;
             picker.lon = b.lon;
             picker.z = Math.max(16, zInt);
-            document.getElementById('picker-spot-name').value = `TWRA ${b.label}`;
+            document.getElementById('picker-spot-name').value = b.label;
             renderPickerMap();
             showToast(`Centered on ${b.label} (${b.badge})`);
           });
           frag.appendChild(btn);
-        });
+          if (++shown >= 140) break;
+        }
         bWrap.appendChild(frag);
       }
 
       document.getElementById('picker-coord-pill').textContent = `${picker.lat.toFixed(4)}, ${picker.lon.toFixed(4)} · Z${zInt}`;
+    }
+
+    // Live Search inside Spot Picker across 725 TN Lakes, Rivers, WMAs, Ramps + 766 Blinds
+    function renderPickerPlaceAutocomplete(query) {
+      const ac = document.getElementById('picker-place-ac');
+      if (!ac) return;
+      const q = query.trim().toLowerCase();
+      if (!q) {
+        ac.classList.remove('open');
+        return;
+      }
+      const placeHits = TN_PLACES.filter(p => p.name.toLowerCase().includes(q)).slice(0, 12);
+      const blindHits = TWRA_BLINDS.filter(b =>
+        b.label.toLowerCase().includes(q) || b.n.toLowerCase() === q.replace(/^#/, '')
+      ).slice(0, 6);
+
+      ac.innerHTML = '';
+      if (!placeHits.length && !blindHits.length) {
+        ac.innerHTML = '<div style="padding:9px 10px;font-size:12px;color:var(--muted);">No matching TN lake, river, WMA, or blind found</div>';
+        ac.classList.add('open');
+        return;
+      }
+      const kindMeta = {
+        wf: ['Waterfowl WMA', 't2'],
+        ref: ['Refuge', ''],
+        res: ['Lake / Reservoir', 't3'],
+        riv: ['River / Creek', 't3'],
+        wma: ['TWRA WMA', 't2'],
+        ramp: ['Boat Ramp', 't5']
+      };
+      placeHits.forEach(p => {
+        const [kLabel, kCls] = kindMeta[p.kind] || ['TN Spot', ''];
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'twra-ac-item';
+        const sp = document.createElement('span');
+        const st = document.createElement('strong');
+        st.textContent = p.name;
+        sp.appendChild(st);
+        const bg = document.createElement('span');
+        bg.className = `twra-badge ${kCls}`;
+        bg.textContent = kLabel;
+        btn.append(sp, bg);
+        btn.addEventListener('click', () => {
+          picker.lat = p.lat;
+          picker.lon = p.lon;
+          picker.z = (p.kind === 'ramp' || p.kind === 'riv') ? 15 : 14;
+          document.getElementById('picker-spot-name').value = p.name;
+          document.getElementById('picker-place-search').value = p.name;
+          ac.classList.remove('open');
+          renderPickerMap();
+          showToast(`Jumped to ${p.name}`);
+        });
+        ac.appendChild(btn);
+      });
+      blindHits.forEach(b => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'twra-ac-item';
+        const sp = document.createElement('span');
+        const st = document.createElement('strong');
+        st.textContent = b.label;
+        sp.appendChild(st);
+        const bg = document.createElement('span');
+        bg.className = 'twra-badge';
+        bg.textContent = b.badge;
+        btn.append(sp, bg);
+        btn.addEventListener('click', () => {
+          picker.lat = b.lat;
+          picker.lon = b.lon;
+          picker.z = 16;
+          document.getElementById('picker-spot-name').value = b.label;
+          document.getElementById('picker-place-search').value = b.label;
+          ac.classList.remove('open');
+          renderPickerMap();
+          showToast(`Centered on ${b.label}`);
+        });
+        ac.appendChild(btn);
+      });
+      ac.classList.add('open');
     }
 
     function openSpotPicker() {
@@ -3798,6 +4263,10 @@
       picker.z = 16;
       setPickerFacing(state.spot.facingDeg);
       document.getElementById('picker-spot-name').value = state.spot.name || '';
+      const ps = document.getElementById('picker-place-search');
+      if (ps) ps.value = '';
+      const pac = document.getElementById('picker-place-ac');
+      if (pac) pac.classList.remove('open');
       const modal = document.getElementById('spot-modal');
       modal.classList.add('open');
       modal.setAttribute('aria-hidden', 'false');
@@ -3832,7 +4301,7 @@
       );
     }
 
-    // Pan & Pinch-Zoom Events on Satellite Picker
+    // Pan & Pinch-Zoom Events on Satellite Picker (unlocked across all of Tennessee!)
     const pickerVp = document.getElementById('picker-viewport');
     pickerVp.addEventListener('pointerdown', (e) => {
       if (e.target.closest('button')) return;
@@ -3857,7 +4326,7 @@
         const pts = [...picker.pointers.values()];
         const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
         const deltaZ = Math.log2(dist / picker.pinchStartDist);
-        const newZ = Math.max(11, Math.min(18, Math.round(picker.pinchStartZ + deltaZ)));
+        const newZ = Math.max(7, Math.min(18, Math.round(picker.pinchStartZ + deltaZ)));
         if (newZ !== picker.z) {
           picker.z = newZ;
           renderPickerMap();
@@ -3873,8 +4342,8 @@
         const zInt = Math.round(picker.z);
         const { tx, ty } = latLonToTile(picker.lat, picker.lon, zInt);
         const ll = tileToLatLon(tx - dx / 256, ty - dy / 256, zInt);
-        picker.lat = Math.max(35.8, Math.min(36.8, ll.lat));
-        picker.lon = Math.max(-87.2, Math.min(-85.6, ll.lon));
+        picker.lat = Math.max(34.75, Math.min(36.85, ll.lat));
+        picker.lon = Math.max(-90.50, Math.min(-81.40, ll.lon));
         renderPickerMap();
       }
     });
@@ -3893,7 +4362,7 @@
     pickerVp.addEventListener('pointercancel', endPickerPointer);
     pickerVp.addEventListener('wheel', (e) => {
       e.preventDefault();
-      picker.z = Math.max(11, Math.min(18, picker.z + (e.deltaY < 0 ? 1 : -1)));
+      picker.z = Math.max(7, Math.min(18, picker.z + (e.deltaY < 0 ? 1 : -1)));
       renderPickerMap();
     }, { passive: false });
 
@@ -4351,7 +4820,7 @@
       renderPickerMap();
     });
     document.getElementById('btn-zoom-out').addEventListener('click', () => {
-      picker.z = Math.max(11, picker.z - 1);
+      picker.z = Math.max(7, picker.z - 1);
       renderPickerMap();
     });
     document.getElementById('btn-picker-labels').addEventListener('click', () => {
@@ -4366,7 +4835,8 @@
       b.addEventListener('click', () => setPickerFacing(Number(b.dataset.f)));
     });
     document.getElementById('btn-save-spot').addEventListener('click', () => {
-      const nm = document.getElementById('picker-spot-name').value.trim() || `OHL Spot (${picker.lat.toFixed(3)})`;
+      const near = findNearestTnPlace(picker.lat, picker.lon);
+      const nm = document.getElementById('picker-spot-name').value.trim() || (near ? `${near.p.name} Spot` : `TN Spot (${picker.lat.toFixed(3)})`);
       const arr = loadSavedSpots().filter(s => s.name !== nm);
       arr.unshift({ name: nm, lat: picker.lat, lon: picker.lon, facingDeg: picker.facingDeg, maxDistYd: state.spot.maxDistYd });
       saveSpots(arr);
@@ -4374,7 +4844,8 @@
       showToast(`Saved "${nm}"`);
     });
     document.getElementById('btn-apply-spot').addEventListener('click', () => {
-      const nm = document.getElementById('picker-spot-name').value.trim() || `OHL (${picker.lat.toFixed(3)}, ${picker.lon.toFixed(3)})`;
+      const near = findNearestTnPlace(picker.lat, picker.lon);
+      const nm = document.getElementById('picker-spot-name').value.trim() || (near ? `${near.p.name} (${picker.lat.toFixed(3)})` : `TN (${picker.lat.toFixed(3)}, ${picker.lon.toFixed(3)})`);
       state.autoOrientPending = false;
       state.spot = {
         name: nm,
@@ -4478,24 +4949,68 @@
       showToast('Hunt entry saved!');
     });
 
-    // ==================== TWRA BLIND SEARCH & DROPDOWN LOGIC ====================
-    function getFilteredTwraBlinds(query = '') {
+    // ==================== STATEWIDE TN BLIND SEARCH, WMA FILTER & PICKER CONTROLS ====================
+    function matchesTwraAreaFilter(b, filterVal) {
+      if (!filterVal || filterVal === 'all') return true;
+      if (filterVal === 'Old Hickory') return b.wma.startsWith('Old Hickory');
+      if (filterVal === 'Reelfoot') return b.wma === 'Reelfoot';
+      return b.wma === filterVal;
+    }
+
+    function getFilteredTwraBlinds(query = '', allowGlobalFallback = false) {
       const q = query.trim().toLowerCase().replace(/^#/, '');
-      return TWRA_BLINDS.filter(b => {
-        if (state.twraUnitFilter !== 'all' && String(b.u) !== state.twraUnitFilter) return false;
+      const filterMatch = (list) => list.filter(b => {
         if (!q) return true;
         const numL = b.n.toLowerCase();
-        const full = `u${b.u} unit ${b.u} blind ${numL} #${numL} ${b.badge.toLowerCase()}`;
+        const full = `${b.wma.toLowerCase()} blind ${numL} #${numL} ${b.badge.toLowerCase()}`;
         return numL === q || numL.startsWith(q) || full.includes(q);
-      }).sort((a, b) => {
-        // Prioritize exact blind number matches first!
-        if (q) {
+      });
+      const scoped = TWRA_BLINDS.filter(b => matchesTwraAreaFilter(b, state.twraAreaFilter));
+      let hits = filterMatch(scoped);
+      if (q && allowGlobalFallback && !hits.length && state.twraAreaFilter !== 'all') {
+        hits = filterMatch(TWRA_BLINDS);
+      }
+      if (q) {
+        hits.sort((a, b) => {
           const aExact = a.n.toLowerCase() === q ? 0 : a.n.toLowerCase().startsWith(q) ? 1 : 2;
           const bExact = b.n.toLowerCase() === q ? 0 : b.n.toLowerCase().startsWith(q) ? 1 : 2;
-          if (aExact !== bExact) return aExact - bExact;
-        }
-        return 0;
+          return aExact - bExact;
+        });
+      }
+      return hits;
+    }
+
+    function syncTwraFilterUI() {
+      document.querySelectorAll('.twra-unit-btn').forEach(btn => {
+        const u = btn.dataset.u;
+        const isOn = (state.twraAreaFilter === u) || (u === 'Old Hickory' && state.twraAreaFilter.startsWith('Old Hickory'));
+        btn.classList.toggle('active', isOn);
       });
+      const areaSel = document.getElementById('twra-area-select');
+      if (areaSel && areaSel.value !== state.twraAreaFilter) {
+        areaSel.value = state.twraAreaFilter;
+      }
+    }
+
+    function populateTwraAreaSelect() {
+      const areaSel = document.getElementById('twra-area-select');
+      if (!areaSel) return;
+      areaSel.innerHTML = '';
+      const counts = new Map();
+      TWRA_BLINDS.forEach(b => counts.set(b.wma, (counts.get(b.wma) || 0) + 1));
+      const ohlCount = TWRA_BLINDS.filter(b => b.wma.startsWith('Old Hickory')).length;
+
+      const addOpt = (val, label) => {
+        const opt = document.createElement('option');
+        opt.value = val;
+        opt.textContent = label;
+        if (state.twraAreaFilter === val) opt.selected = true;
+        areaSel.appendChild(opt);
+      };
+      addOpt('Old Hickory', `Old Hickory Lake · Unit 1 & 2 (${ohlCount})`);
+      addOpt('all', `All Tennessee Lakes & WMAs (${TWRA_BLINDS.length})`);
+      counts.forEach((cnt, wma) => addOpt(wma, `${wma} (${cnt})`));
+      syncTwraFilterUI();
     }
 
     function populateTwraSelect() {
@@ -4503,60 +5018,85 @@
       sel.innerHTML = '';
       const defOpt = document.createElement('option');
       defOpt.value = '';
-      const filtered = getFilteredTwraBlinds('');
+      const filtered = getFilteredTwraBlinds('', false);
       defOpt.textContent = `Pick Blind # (${filtered.length})…`;
       sel.appendChild(defOpt);
 
-      const groups = [
-        { label: 'Unit 1 — Tier 2 TWRA Blinds (24–29)', items: filtered.filter(b => b.u === 1 && b.t === 2) },
-        { label: 'Unit 1 — Draw Blinds (0–111)', items: filtered.filter(b => b.u === 1 && (b.t === 1 || b.t === 5)) },
-        { label: 'Unit 1 — Temp Stake Sites (A–P)', items: filtered.filter(b => b.u === 1 && b.t === 3) },
-        { label: 'Unit 2 — Lake Blinds (0–47)', items: filtered.filter(b => b.u === 2) }
-      ];
-      groups.forEach(g => {
-        if (!g.items.length) return;
-        const og = document.createElement('optgroup');
-        og.label = g.label;
-        g.items.forEach(b => {
-          const opt = document.createElement('option');
-          opt.value = b.id;
-          const suffix = b.t === 2 ? ' (Tier 2)' : b.t === 3 ? ' (Temp)' : b.t === 5 ? ' (Handicap)' : '';
-          opt.textContent = `Unit ${b.u} · Blind #${b.n}${suffix}`;
-          if (state.activeBlindId === b.id) opt.selected = true;
-          og.appendChild(opt);
+      if (state.twraAreaFilter === 'Old Hickory') {
+        const groups = [
+          { label: 'Old Hickory Unit 1 — Tier 2 TWRA (24–29)', items: filtered.filter(b => b.wma === 'Old Hickory · Unit 1' && b.t === 2) },
+          { label: 'Old Hickory Unit 1 — Draw Blinds (0–111)', items: filtered.filter(b => b.wma === 'Old Hickory · Unit 1' && (b.t === 1 || b.t === 5)) },
+          { label: 'Old Hickory Unit 1 — Temp Stakes (A–P)', items: filtered.filter(b => b.wma === 'Old Hickory · Unit 1' && b.t === 3) },
+          { label: 'Old Hickory Unit 2 — Lake Blinds (0–47)', items: filtered.filter(b => b.wma === 'Old Hickory · Unit 2') }
+        ];
+        groups.forEach(g => {
+          if (!g.items.length) return;
+          const og = document.createElement('optgroup');
+          og.label = g.label;
+          g.items.forEach(b => {
+            const opt = document.createElement('option');
+            opt.value = b.id;
+            const suffix = b.t === 2 ? ' (Tier 2)' : b.t === 3 ? ' (Temp)' : b.t === 5 ? ' (Handicap)' : '';
+            opt.textContent = `Unit ${b.wma.endsWith('2') ? '2' : '1'} · #${b.n}${suffix}`;
+            if (state.activeBlindId === b.id) opt.selected = true;
+            og.appendChild(opt);
+          });
+          sel.appendChild(og);
         });
-        sel.appendChild(og);
-      });
+      } else {
+        const byWma = new Map();
+        filtered.forEach(b => {
+          if (!byWma.has(b.wma)) byWma.set(b.wma, []);
+          byWma.get(b.wma).push(b);
+        });
+        byWma.forEach((items, wma) => {
+          const og = document.createElement('optgroup');
+          og.label = `${wma} (${items.length})`;
+          items.forEach(b => {
+            const opt = document.createElement('option');
+            opt.value = b.id;
+            const suffix = b.t === 2 ? ' (Tier 2)' : b.t === 3 ? ' (Temp)' : b.t === 4 ? ' (Perm)' : b.t === 5 ? ' (Handicap)' : '';
+            opt.textContent = `${wma} · #${b.n}${suffix}`;
+            if (state.activeBlindId === b.id) opt.selected = true;
+            og.appendChild(opt);
+          });
+          sel.appendChild(og);
+        });
+      }
     }
 
     function selectTwraBlind(b) {
       if (!b) return;
       state.activeBlindId = b.id;
+      if (!matchesTwraAreaFilter(b, state.twraAreaFilter)) {
+        state.twraAreaFilter = b.wma.startsWith('Old Hickory') ? 'Old Hickory' : b.wma;
+        syncTwraFilterUI();
+      }
       state.autoOrientPending = true;
       state.spot = {
-        name: `TWRA ${b.label}`,
+        name: b.label,
         lat: b.lat,
         lon: b.lon,
         facingDeg: state.spot.facingDeg || 90,
         maxDistYd: state.spot.maxDistYd !== undefined ? state.spot.maxDistYd : 'auto'
       };
       state.satMode = true;
-      document.getElementById('twra-search').value = `#${b.n} (Unit ${b.u})`;
+      document.getElementById('twra-search').value = `#${b.n} (${b.wma})`;
       document.getElementById('twra-ac').classList.remove('open');
       populateTwraSelect();
       updateSpotBar();
       populateLogSpreadSelect();
       renderSpreads();
       applyWindMatch((state.spot.facingDeg + 180) % 360, 12, null);
-      showToast(`Jumped to TWRA ${b.label} (${b.badge})`);
+      showToast(`Jumped to ${b.label} (${b.badge})`);
     }
 
     function renderTwraAutocomplete(query) {
       const ac = document.getElementById('twra-ac');
-      const matches = getFilteredTwraBlinds(query).slice(0, 14);
+      const matches = getFilteredTwraBlinds(query, true).slice(0, 16);
       ac.innerHTML = '';
       if (!matches.length) {
-        ac.innerHTML = '<div style="padding:9px 10px;font-size:12px;color:var(--muted);">No matching blind # found</div>';
+        ac.innerHTML = '<div style="padding:9px 10px;font-size:12px;color:var(--muted);">No matching TN blind # or WMA found</div>';
         ac.classList.add('open');
         return;
       }
@@ -4564,8 +5104,15 @@
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'twra-ac-item';
-        const bCls = b.t === 2 ? ' t2' : b.t === 3 ? ' t3' : b.t === 5 ? ' t5' : '';
-        btn.innerHTML = `<span><strong>Unit ${b.u} · Blind #${b.n}</strong></span><span class="twra-badge${bCls}">${b.badge}</span>`;
+        const bCls = b.t === 2 ? ' t2' : b.t === 3 ? ' t3' : b.t === 4 ? ' t4' : b.t === 5 ? ' t5' : '';
+        const sp = document.createElement('span');
+        const st = document.createElement('strong');
+        st.textContent = `${b.wma} · #${b.n}`;
+        sp.appendChild(st);
+        const bg = document.createElement('span');
+        bg.className = `twra-badge${bCls}`;
+        bg.textContent = b.badge;
+        btn.append(sp, bg);
         btn.addEventListener('click', () => selectTwraBlind(b));
         ac.appendChild(btn);
       });
@@ -4575,30 +5122,59 @@
     // Wire TWRA Blind Finder events
     document.querySelectorAll('.twra-unit-btn').forEach(btn => {
       btn.addEventListener('click', () => {
-        state.twraUnitFilter = btn.dataset.u;
-        document.querySelectorAll('.twra-unit-btn').forEach(x => x.classList.toggle('active', x === btn));
+        state.twraAreaFilter = btn.dataset.u;
+        syncTwraFilterUI();
         populateTwraSelect();
         const q = document.getElementById('twra-search').value;
         if (document.getElementById('twra-ac').classList.contains('open')) renderTwraAutocomplete(q);
       });
     });
 
+    const twraAreaSelEl = document.getElementById('twra-area-select');
+    if (twraAreaSelEl) {
+      twraAreaSelEl.addEventListener('change', (e) => {
+        state.twraAreaFilter = e.target.value || 'Old Hickory';
+        syncTwraFilterUI();
+        populateTwraSelect();
+      });
+    }
+
     const twraSearchEl = document.getElementById('twra-search');
     twraSearchEl.addEventListener('focus', () => {
-      if (twraSearchEl.value.includes('(Unit')) twraSearchEl.value = '';
+      if (twraSearchEl.value.startsWith('#') && twraSearchEl.value.includes('(')) twraSearchEl.value = '';
       renderTwraAutocomplete(twraSearchEl.value);
     });
     twraSearchEl.addEventListener('input', () => renderTwraAutocomplete(twraSearchEl.value));
     twraSearchEl.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') {
         e.preventDefault();
-        const m = getFilteredTwraBlinds(twraSearchEl.value);
+        const m = getFilteredTwraBlinds(twraSearchEl.value, true);
         if (m.length) selectTwraBlind(m[0]);
       }
     });
+
+    const pickerPlaceEl = document.getElementById('picker-place-search');
+    if (pickerPlaceEl) {
+      pickerPlaceEl.addEventListener('input', () => renderPickerPlaceAutocomplete(pickerPlaceEl.value));
+      pickerPlaceEl.addEventListener('focus', () => {
+        if (pickerPlaceEl.value.trim()) renderPickerPlaceAutocomplete(pickerPlaceEl.value);
+      });
+      pickerPlaceEl.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          const first = document.querySelector('#picker-place-ac .twra-ac-item');
+          if (first) first.click();
+        }
+      });
+    }
+
     document.addEventListener('click', (e) => {
       if (!e.target.closest('.twra-search-wrap')) {
         document.getElementById('twra-ac').classList.remove('open');
+      }
+      if (!e.target.closest('.picker-search-bar')) {
+        const pac = document.getElementById('picker-place-ac');
+        if (pac) pac.classList.remove('open');
       }
     });
 
@@ -4612,6 +5188,15 @@
       document.getElementById('btn-picker-blinds').classList.toggle('active', picker.showBlinds);
       renderPickerMap();
     });
+
+    const btnPickerWma = document.getElementById('btn-picker-wma');
+    if (btnPickerWma) {
+      btnPickerWma.addEventListener('click', () => {
+        picker.showWma = !picker.showWma;
+        btnPickerWma.classList.toggle('active', picker.showWma);
+        renderPickerMap();
+      });
+    }
 
     // ==================== APP SUGGESTIONS & IDEAS LOGIC ====================
     let ideaCat = 'Map / Spots';
@@ -4968,6 +5553,7 @@
       shareIdeaText('Old Hickory App Suggestions', body, 'All suggestions copied!');
     });
 
+    populateTwraAreaSelect();
     populateTwraSelect();
 
     // Boot
